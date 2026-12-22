@@ -746,8 +746,7 @@ fn block_string(value: &str, indent_ctx: &str, implicit_key: bool, force_block_i
         Some(_) => "",
     };
     let mut body = &value[..end_start];
-    let end_text;
-    if !end.is_empty() {
+    let end_text = if !end.is_empty() {
         if let Some(stripped) = end.strip_suffix('\n') {
             end = stripped;
         }
@@ -761,10 +760,10 @@ fn block_string(value: &str, indent_ctx: &str, implicit_key: bool, force_block_i
                 s.push_str(indent);
             }
         }
-        end_text = s;
+        s
     } else {
-        end_text = String::new();
-    }
+        String::new()
+    };
 
     // Indent indicator from whitespace at the start.
     let mut start_with_space = false;

@@ -480,13 +480,17 @@
  {
   "name": "backlinks",
   "title": "Backlinks",
-  "description": "List concepts linking to the given concept id.",
+  "description": "List concepts linking to the given concept. With depth, the impact of changing it: every concept that reaches it within that many links, nearest first, each with the page it goes through (via) and the relation kind when declared in frontmatter. Check it before deleting, splitting or redefining a page. Links from skills/ and loops/ are not counted.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "id": {
      "type": "string",
-     "description": "Concept id (path without .md)"
+     "description": "Concept id, bundle-relative path, or a unique page name"
+    },
+    "depth": {
+     "type": "number",
+     "description": "Follow links back this many steps, 1-5. Omit for a plain list of direct ids. Lists at most 200; total is the full count"
     }
    },
    "required": [

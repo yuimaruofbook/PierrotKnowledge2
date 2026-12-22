@@ -242,6 +242,8 @@ export class Workspace {
     if (external.length === 0) return;
 
     for (const path of external) {
+      // skills/ and loops/ are procedures and work logs, not knowledge: the scan leaves them out too.
+      if (bundle.paths.isSubsystemPath(path)) continue;
       try {
         const before = bundle.getConcept(idOf(bundle, path));
         const concept = await bundle.refresh(path);

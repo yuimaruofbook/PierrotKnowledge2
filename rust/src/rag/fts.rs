@@ -294,7 +294,7 @@ mod bm25 {
             freq: vec![0.0; n_phrase],
             avgdl: n_token as f64 / n_row as f64,
         });
-        for i in 0..n_phrase {
+        for (i, slot) in data.idf.iter_mut().enumerate() {
             let mut n_hit = 0i64;
             let rc = (api.x_query_phrase)(fts, i as c_int, &mut n_hit as *mut i64 as *mut c_void, count_cb);
             if rc != ffi::SQLITE_OK {
@@ -304,7 +304,7 @@ mod bm25 {
             if idf <= 0.0 {
                 idf = 1e-6;
             }
-            data.idf[i] = idf;
+            *slot = idf;
         }
         let ptr = Box::into_raw(data);
         let rc = (api.x_set_auxdata)(fts, ptr as *mut c_void, Some(destroy));

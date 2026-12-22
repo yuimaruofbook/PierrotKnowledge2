@@ -1,0 +1,29 @@
+# The TypeScript tests, and the parity tests that hold the two builds together.
+#
+# native.yml runs only the crate's own tests, so a change to one build that the
+# other did not get would pass it. Parity needs the release binaries: a debug
+# build overflows its stack on the deliberately deep inputs.
+#
+# Windows, because that is where the project is developed and measured.
+
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - run: bun install --frozen-lockfile
+      - run: bun run build:view
+      - run: cargo build --release --manifest-path rust/Cargo.toml --bins
+      - run: bun run check

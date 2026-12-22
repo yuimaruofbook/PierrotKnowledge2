@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.11.0
+
+### The link graph
+
+- **What would this change affect?** `backlinks` takes `depth` (1-5): every
+  page that reaches this one within that many links, nearest first, with the
+  page it goes through and the declared relation kind. One call before a
+  delete, a split or a redefinition, instead of following backlinks by hand.
+  `okf backlinks wiki/x.md --depth 3` does the same from a shell.
+- **A link written before its page now resolves when the page is written.** It
+  stayed unresolved until the bundle was reopened, so `backlinks` missed it,
+  `unresolved_links` kept listing a page that existed, and the page got no
+  ranking credit for the link. A page removed outside the app now breaks its
+  inbound links straight away too.
+- **`backlinks` accepts a path or a unique page name, and refuses an unknown
+  one.** `wiki/x.md` or a typo used to answer `[]`, which reads as "nothing
+  links here".
+
+### Fixes
+
+- **Works on Bun 1.5.** There, a failed write through a broken junction leaves a
+  directory behind, and a directory named `index.md`, `log.md` or `AGENTS.md`
+  was reported as that file being present. Both builds now require a file. The
+  type definitions move to 1.5.0 with it. The Rust binaries need no Bun.
+- The Bun build no longer indexes a skill or loop file edited outside the app.
+- CI runs the TypeScript and Rust/Bun parity tests, which it never did.
+
 ## 0.10.0
 
 ### Retrieval

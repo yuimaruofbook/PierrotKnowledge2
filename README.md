@@ -78,7 +78,7 @@ Headless is a separate shape again: `bun run build:headless` produces one
 self-contained executable — no `node_modules`, no Bun on `PATH` — and that is
 all an agent host needs. With a Rust toolchain (`cargo`) on `PATH` it builds
 the Rust port in `rust/`: **8 MB**, about **9 MB resident** (15 MB on 1,500 notes), first answer in
-**33 ms**. Without one, Bun compiles the TypeScript into a 94 MB executable
+**33 ms**. Without one, Bun compiles the TypeScript into a 155 MB executable (Bun 1.5)
 that answers identically — `test/rust-parity.test.ts` sends the same 186 MCP
 calls to both and requires byte-identical replies. `bun run build:cli` does the
 same for the CLI (`build/cli/okf`, 9 MB), which the `PierrotKnowledge2`
@@ -265,7 +265,8 @@ wiki/
 - Width slider, full width by default, persisted.
 - **Pasting keeps Markdown.** HTML from another tool is converted, not
   flattened.
-- Wikilinks with completion, backlinks, unresolved-link report. Renaming a page
+- Wikilinks with completion, backlinks (`depth` follows them back, to see what a
+  change would affect), unresolved-link report. Renaming a page
   rewrites every link to it.
 - Full-text search with **CJK bigram indexing**, so Japanese matches without
   word boundaries.
@@ -445,7 +446,7 @@ from it — `.rag/` is derived and can be deleted and rebuilt at any time.
 
 ## Built with
 
-Bun · Vite · TypeScript strict (`exactOptionalPropertyTypes` included) ·
+Rust · Bun (tested on 1.5.0) · Vite · TypeScript strict (`exactOptionalPropertyTypes` included) ·
 SQLite FTS5 with BM25 · MCP over NDJSON stdio. No UI framework, no bundled
 browser engine — the interface is served to the one you already run.
 
@@ -455,7 +456,8 @@ and is not known. The one place the OS is touched directly is the folder dialog
 (`powershell` / `osascript` / `zenity` or `kdialog`), and it degrades to typing
 a path when there is no desktop session.
 
-735 tests, all passing. Typecheck clean on both configurations.
+About 1,050 TypeScript and 960 Rust tests, and a parity suite that requires both
+builds to answer alike. Typecheck and clippy clean.
 
 ---
 

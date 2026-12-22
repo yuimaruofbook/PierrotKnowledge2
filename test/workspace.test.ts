@@ -100,6 +100,48 @@ describe("link graph", () => {
   });
 });
 
+describe("a link written before its page", () => {
+  test("resolves once the page is written, and breaks again when it goes", async () => {
+    await seed({ "wiki/a.md": concept("Concept", "see [[later]] and [e](%E5%BE%8C.md)") });
+    const bundle = await Bundle.open(root);
+    expect(bundle.unresolvedLinks()).toHaveLength(1);
+
+    await bundle.writeFile("wiki/topics/later.md", concept("Concept", "me: [[later]]"));
+    await bundle.writeFile("wiki/後.md", concept("Concept"));
+    expect(bundle.unresolvedLinks()).toEqual([]);
+    expect(bundle.backlinksOf("topics/later")).toEqual(["a"]);
+    expect(bundle.backlinksOf("後")).toEqual(["a"]);
+
+    // A second page of that name makes the bare link ambiguous, as a reload would find it.
+    await bundle.writeFile("wiki/other/later.md", concept("Concept"));
+    expect(bundle.backlinksOf("topics/later")).toEqual([]);
+
+    await rm(join(root, "wiki/other/later.md"));
+    await bundle.refresh("wiki/other/later.md");
+    expect(bundle.backlinksOf("topics/later")).toEqual(["a"]);
+    await rm(join(root, "wiki/topics/later.md"));
+    await bundle.refresh("wiki/topics/later.md");
+    expect(bundle.unresolvedLinks()).toEqual([{ from: "a", target: "later" }]);
+  });
+});
+
+describe("dependentsOf", () => {
+  test("walks back by hops, once per page, through cycles", async () => {
+    await seed({
+      "wiki/base.md": concept("Concept", "[[far]]"),
+      "wiki/near.md": "---\ntype: Decision\nrelations:\n  depends_on: [base]\n---\n\n[[base]]\n",
+      "wiki/far.md": concept("Concept", "[[near]]"),
+    });
+    const bundle = await Bundle.open(root);
+    const near = { id: "near", title: "near", type: "Decision", depth: 1, via: "base", relation: "depends_on" };
+    expect(bundle.dependentsOf("base", 1)).toEqual([near]);
+    expect(bundle.dependentsOf("base", 5)).toEqual([
+      near,
+      { id: "far", title: "far", type: "Concept", depth: 2, via: "near" },
+    ]);
+  });
+});
+
 describe("Workspace writes", () => {
   const open = async () => {
     const workspace = new Workspace({ watch: false });

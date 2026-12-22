@@ -60,7 +60,7 @@ import {
   toPosix,
   type Actor,
 } from "./paths";
-import { isDirectory, pathExists } from "../fs";
+import { isDirectory, isFile, pathExists } from "../fs";
 
 /**
  * A path that does not exist yet, by appending `-2`, `-3` … when needed.
@@ -93,6 +93,19 @@ function reasonOf(error: unknown): string {
 }
 
 /** What a move did, and the typed relations it could not follow. */
+/** A concept that reaches another through links. */
+export interface Dependent {
+  id: string;
+  title: string;
+  type: string;
+  /** Links between the two. */
+  depth: number;
+  /** The page it links to on the way. */
+  via: string;
+  /** The declared relation kind; absent for a link in the text. */
+  relation?: string;
+}
+
 export interface MoveResult {
   moved: string;
   updated: string[];
@@ -227,9 +240,10 @@ export class Bundle {
 
   async info(): Promise<BundleInfo> {
     const [hasAgentsMd, hasIndex, hasLog, hasRaw] = await Promise.all([
-      pathExists(this.paths.agentsMdPath),
-      pathExists(this.paths.indexMdPath),
-      pathExists(this.paths.logMdPath),
+      // A file, not merely a name: Bun's failed write through a broken junction leaves a directory.
+      isFile(this.paths.agentsMdPath),
+      isFile(this.paths.indexMdPath),
+      isFile(this.paths.logMdPath),
       isDirectory(this.paths.rawRoot),
     ]);
 
@@ -265,6 +279,35 @@ export class Bundle {
 
   backlinksOf(id: string): string[] {
     return this.backlinks.get(id) ?? [];
+  }
+
+  /** Every concept that reaches `id` through links within `depth` hops, nearest first. */
+  dependentsOf(id: string, depth: number): Dependent[] {
+    const seen = new Set([id]);
+    const out: Dependent[] = [];
+    let frontier = [id];
+    for (let hop = 1; hop <= depth && frontier.length > 0; hop++) {
+      const next: string[] = [];
+      for (const via of frontier) {
+        for (const from of this.backlinksOf(via)) {
+          const doc = this.concepts.get(from);
+          if (!doc || seen.has(from)) continue;
+          seen.add(from);
+          next.push(from);
+          const relation = doc.links.find((l) => l.resolved === via && l.relation)?.relation;
+          out.push({
+            id: from,
+            title: conceptTitle(from, doc.frontmatter),
+            type: doc.frontmatter.type,
+            depth: hop,
+            via,
+            ...(relation ? { relation } : {}),
+          });
+        }
+      }
+      frontier = next;
+    }
+    return out;
   }
 
   conformanceIssues(): ConformanceIssue[] {
@@ -428,7 +471,7 @@ export class Bundle {
 
     if (!(await pathExists(abs))) {
       const id = conceptIdFromRelPath(this.paths.toWikiRel(abs));
-      this.concepts.delete(id);
+      if (this.concepts.delete(id)) this.relink(id);
       this.conformance.delete(rel);
       this.rebuildBacklinks();
       return null;
@@ -457,8 +500,28 @@ export class Bundle {
   }
 
   private indexConcept(concept: ConceptDocument): void {
+    const isNew = !this.concepts.has(concept.id);
     this.concepts.set(concept.id, concept);
+    if (isNew) this.relink(concept.id);
     this.rebuildBacklinks();
+  }
+
+  /**
+   * Resolve again the links that `id` appearing or disappearing can affect.
+   *
+   * Only those naming it: a bare `[[name]]` is looked up among every id, and
+   * doing that for every link on each of a `git pull`'s new pages is quadratic.
+   */
+  private relink(id: string): void {
+    const name = basenameOf(id);
+    const knownIds = this.conceptIds();
+    for (const doc of this.concepts.values()) {
+      for (const link of doc.links) {
+        // `%`: the name may be percent-encoded.
+        if (!link.target.includes(name) && !link.target.includes("%")) continue;
+        link.resolved = resolveLinkTarget(link.target, doc.id, knownIds);
+      }
+    }
   }
 
   /** Create a directory inside the bundle. */

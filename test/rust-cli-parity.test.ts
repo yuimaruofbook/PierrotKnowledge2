@@ -100,6 +100,8 @@ const READ_STEPS: Step[] = [
   onBundle("list-concepts"),
   onBundle("list-tags", "--json"),
   onBundle("backlinks", "alpha"),
+  onBundle("backlinks", "wiki/alpha.md", "--depth", "3"),
+  onBundle("backlinks", "alpha", "--depth", "9"),
   onBundle("backlinks"),
   onBundle("read-file", "wiki/alpha.md"),
   onBundle("read-file", "wiki/missing.md"),

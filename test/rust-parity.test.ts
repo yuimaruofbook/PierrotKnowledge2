@@ -7,7 +7,8 @@
  * by nature — the temp folder's path, clocks — are masked.
  *
  * Skipped when the Rust binary has not been built (`cargo build --release
- * --manifest-path rust/Cargo.toml`), or point `OKF_RUST_MCP` at one.
+ * --manifest-path rust/Cargo.toml`), or point `OKF_RUST_MCP` at one. A release
+ * build only: a debug one overflows its stack on the 50,000-deep inputs.
  */
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
@@ -165,6 +166,12 @@ const SCRIPT_MORE: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
   ["check_conformance", {}],
   ["backlinks", {}],
   ["backlinks", { id: "nope" }],
+  ["backlinks", { id: "wiki/alpha.md" }],
+  ["backlinks", { id: "alpha", depth: 3 }],
+  ["backlinks", { id: "nope", depth: 3 }],
+  ["backlinks", { id: "alpha", depth: 0 }],
+  ["backlinks", { id: "alpha", depth: "2" }],
+  ["backlinks", { id: "alpha", depth: null }],
   ["move_file", {}],
   ["move_file", { from: "raw/x.md", to: "wiki/x.md" }],
   ["move_file", { from: "wiki/nope.md", to: "wiki/b.md" }],
@@ -1307,10 +1314,13 @@ function canvasScript(): ReadonlyArray<readonly [string, Record<string, unknown>
   add("write_file", { path: "wiki/1-projects/g-p.md", content: note("type: Project\ntitle: Proj\nrelations:\n  depends_on: [g/アルファ]", "[[g/ガンマ]]") });
   add("write_file", { path: "wiki/2-areas/g-a.md", content: note("type: Area\ntitle: Area\nrelations:\n  part_of: [1-projects/g-p]", "x") });
   add("write_file", { path: "wiki/4-archive/g-z.md", content: note("type: Concept\ntitle: Old\ntags: [DEAD]\nrelations:\n  supersedes: [g/アルファ]", "x") });
-  // A link to a file written later is unresolved until the next reload; rebuild resolves them.
+  // A link to a file written later resolves when the file is written, before any reload.
+  add("unresolved_links");
+  add("backlinks", { id: "g/ガンマ", depth: 5 });
   add("rebuild_rag");
   add("backlinks", { id: "g/ガンマ" });
   add("backlinks", { id: "g/アルファ" });
+  add("backlinks", { id: "wiki/g/アルファ.md", depth: 5 });
   add("unresolved_links");
   add("read_file", { path: "wiki/g/アルファ.md" });
   add("read_file", { path: "wiki/g/ガンマ.md" });
@@ -1832,8 +1842,9 @@ async function makeBundle(): Promise<string> {
 /** One server over stdio, answering requests in order. */
 class StdioClient {
   private buffer = "";
-  private waiting: Array<(line: string) => void> = [];
+  private waiting: Array<{ resolve: (line: string) => void; reject: (error: Error) => void }> = [];
   private lines: string[] = [];
+  private ended = false;
   private nextId = 1;
 
   constructor(private readonly proc: Bun.Subprocess<"pipe", "pipe", "pipe">) {
@@ -1850,16 +1861,20 @@ class StdioClient {
         this.buffer = this.buffer.slice(newline + 1);
         if (!line) continue;
         const waiter = this.waiting.shift();
-        if (waiter) waiter(line);
+        if (waiter) waiter.resolve(line);
         else this.lines.push(line);
       }
     }
+    // A server that died answers nothing: fail now, not when the test times out.
+    this.ended = true;
+    for (const waiter of this.waiting.splice(0)) waiter.reject(new Error("the server exited without answering"));
   }
 
   private next(): Promise<string> {
     const line = this.lines.shift();
     if (line !== undefined) return Promise.resolve(line);
-    return new Promise((resolveLine) => this.waiting.push(resolveLine));
+    if (this.ended) return Promise.reject(new Error("the server exited without answering"));
+    return new Promise((resolve, reject) => this.waiting.push({ resolve, reject }));
   }
 
   async request(method: string, params: unknown): Promise<unknown> {

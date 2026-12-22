@@ -290,6 +290,17 @@ the page**. The full list is in the command palette (`Ctrl+Shift+P` → 未解�
 
 Pages that link to the open document are listed beneath it automatically.
 
+Before deleting or redefining a page, see everything that depends on it, not
+only what links to it directly:
+
+```bash
+okf backlinks wiki/3-resources/auth.md --depth 3
+```
+
+Each result says how many links away it is (`depth`), which page it goes
+through (`via`), and the `relation` when one is declared in the frontmatter.
+Links from `skills/` and `loops/` are not counted.
+
 ---
 
 ## 7. PARA and priority

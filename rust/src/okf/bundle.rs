@@ -201,6 +201,21 @@ pub struct UnresolvedLink {
     pub relation: Option<String>,
 }
 
+/// A concept that reaches another through links.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Dependent {
+    pub id: String,
+    pub title: String,
+    pub r#type: crate::shared::types::ConceptType,
+    /// Links between the two.
+    pub depth: i64,
+    /// The page it links to on the way.
+    pub via: String,
+    /// The declared relation kind; absent for a link in the text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub relation: Option<String>,
+}
+
 pub struct Bundle {
     pub paths: BundlePaths,
 
@@ -357,9 +372,9 @@ impl Bundle {
         BundleInfo {
             root: self.paths.root.clone(),
             wiki_dir: self.paths.wiki_dir.clone(),
-            has_agents_md: error::path_exists(&self.paths.agents_md_path()),
-            has_index: error::path_exists(&self.paths.index_md_path()),
-            has_log: error::path_exists(&self.paths.log_md_path()),
+            has_agents_md: error::is_file(&self.paths.agents_md_path()),
+            has_index: error::is_file(&self.paths.index_md_path()),
+            has_log: error::is_file(&self.paths.log_md_path()),
             has_raw: error::is_directory(&self.paths.raw_root()),
             concept_count: self.concepts.len() as u64,
             non_conformant_count: self.conformance.len() as u64,
@@ -387,6 +402,39 @@ impl Bundle {
 
     pub fn backlinks_of(&self, id: &str) -> Vec<String> {
         self.backlinks.get(id).cloned().unwrap_or_default()
+    }
+
+    /// Every concept that reaches `id` through links within `depth` hops, nearest first.
+    pub fn dependents_of(&self, id: &str, depth: i64) -> Vec<Dependent> {
+        let mut seen = HashSet::from([id.to_string()]);
+        let mut out = Vec::new();
+        let mut frontier = vec![id.to_string()];
+        for hop in 1..=depth {
+            let mut next = Vec::new();
+            for via in &frontier {
+                for from in self.backlinks_of(via) {
+                    let Some(doc) = self.concepts.get(&from) else { continue };
+                    if !seen.insert(from.clone()) {
+                        continue;
+                    }
+                    out.push(Dependent {
+                        title: concept_title(&from, &doc.frontmatter),
+                        r#type: doc.frontmatter.r#type.clone(),
+                        depth: hop,
+                        via: via.clone(),
+                        relation: doc
+                            .links
+                            .iter()
+                            .filter(|l| l.resolved.as_ref() == Some(via))
+                            .find_map(|l| l.relation.clone()),
+                        id: from.clone(),
+                    });
+                    next.push(from);
+                }
+            }
+            frontier = next;
+        }
+        out
     }
 
     pub fn conformance_issues(&self) -> Vec<ConformanceIssue> {
@@ -560,8 +608,7 @@ impl Bundle {
                 known_ids: Some(&known_ids),
                 wiki_dir: &self.paths.wiki_dir,
             });
-            self.index_concept(parsed.clone());
-            concept = Some(parsed);
+            concept = Some(self.index_concept(parsed));
         }
 
         if opts.log != Some(false) {
@@ -587,7 +634,9 @@ impl Bundle {
 
         if !error::path_exists(&abs) {
             let id = concept_id_from_rel_path(&self.paths.to_wiki_rel(&abs));
-            self.concepts.shift_remove(&id);
+            if self.concepts.shift_remove(&id).is_some() {
+                self.relink(&id);
+            }
             self.conformance.shift_remove(&rel);
             self.rebuild_backlinks();
             return Ok(None);
@@ -619,13 +668,34 @@ impl Bundle {
             known_ids: Some(&known_ids),
             wiki_dir: &self.paths.wiki_dir,
         });
-        self.index_concept(concept.clone());
-        Ok(Some(concept))
+        Ok(Some(self.index_concept(concept)))
     }
 
-    fn index_concept(&mut self, concept: ConceptDocument) {
-        self.concepts.insert(concept.id.clone(), concept);
+    /// Returns the concept as indexed: a new page's links to itself resolve only here.
+    fn index_concept(&mut self, concept: ConceptDocument) -> ConceptDocument {
+        let id = concept.id.clone();
+        if self.concepts.insert(id.clone(), concept).is_none() {
+            self.relink(&id);
+        }
         self.rebuild_backlinks();
+        self.concepts[&id].clone()
+    }
+
+    /// Resolve again the links that `id` appearing or disappearing can affect.
+    ///
+    /// Only those naming it: a bare `[[name]]` is looked up among every id, and
+    /// doing that for every link on each of a `git pull`'s new pages is quadratic.
+    fn relink(&mut self, id: &str) {
+        let name = basename_of(id);
+        let known_ids = self.concept_ids();
+        for (from, doc) in &mut self.concepts {
+            for link in &mut doc.links {
+                // `%`: the name may be percent-encoded.
+                if link.target.contains(name) || link.target.contains('%') {
+                    link.resolved = resolve_link_target(&link.target, from, Some(&known_ids));
+                }
+            }
+        }
     }
 
     /// Create a directory inside the bundle.

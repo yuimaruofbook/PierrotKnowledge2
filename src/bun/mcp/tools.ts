@@ -17,6 +17,7 @@ import { MAX_CANVAS_EDGES } from "../../shared/okf/canvas";
 import type { Task, TaskStatus } from "../../shared/okf/workspace-files";
 import type { Workspace } from "../workspace";
 import { isConceptPath, splitFrontmatter } from "../../shared/okf";
+import { resolveRootConcept } from "../okf/canvases";
 import { skeletonConcept } from "../okf/parser";
 import { formatRetrieval } from "../rag/retrieve";
 import { formatContextPack, type ContextTier } from "../rag/context-pack";
@@ -364,10 +365,17 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "backlinks",
     title: "Backlinks",
-    description: "List concepts linking to the given concept id.",
+    description:
+      "List concepts linking to the given concept. With depth, the impact of changing it: every concept that reaches it within that many links, nearest first, each with the page it goes through (via) and the relation kind when declared in frontmatter. Check it before deleting, splitting or redefining a page. Links from skills/ and loops/ are not counted.",
     inputSchema: {
       type: "object",
-      properties: { id: { type: "string", description: "Concept id (path without .md)" } },
+      properties: {
+        id: { type: "string", description: "Concept id, bundle-relative path, or a unique page name" },
+        depth: {
+          type: "number",
+          description: "Follow links back this many steps, 1-5. Omit for a plain list of direct ids. Lists at most 200; total is the full count",
+        },
+      },
       required: ["id"],
     },
   },
@@ -916,6 +924,9 @@ function intArgs<K extends string>(
   return out;
 }
 
+/** Dependents one `backlinks` answer lists; a hub page can have the whole wiki behind it. */
+const MAX_DEPENDENTS = 200;
+
 /** `para_depth` (1-4) and `link_depth` (0-2). */
 const rangeFrom = (args: Record<string, unknown>) =>
   intArgs(args, [
@@ -1243,7 +1254,15 @@ export async function callTool(
       case "backlinks": {
         const id = str(args, "id");
         if (!id) return fail("'id' is required");
-        return json(workspace.requireBundle().backlinksOf(id));
+        const range = intArgs(args, [["depth", "depth", 1, 5]]);
+        if (typeof range === "string") return fail(range);
+        const bundle = workspace.requireBundle();
+        // An empty answer reads as "nothing depends on this", so a typo must not produce one.
+        const found = resolveRootConcept(bundle, id);
+        if (found === null) return fail(`No concept matches id: ${id}`);
+        if (range.depth === undefined) return json(bundle.backlinksOf(found));
+        const dependents = bundle.dependentsOf(found, range.depth);
+        return json({ id: found, total: dependents.length, dependents: dependents.slice(0, MAX_DEPENDENTS) });
       }
 
       case "check_conformance": {

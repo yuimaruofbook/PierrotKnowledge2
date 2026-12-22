@@ -348,3 +348,46 @@ fn fs_errors_read_like_nodes() {
         "EISDIR: illegal operation on a directory, read"
     );
 }
+
+#[test]
+fn a_link_written_before_its_page_follows_the_page() {
+    let (_d, mut b) = open_scaffolded();
+    let opts = WriteOptions::default();
+    let written = |b: &mut Bundle, path: &str, body: &str| b.write_file(path, &note("N", body), &opts).unwrap();
+    written(&mut b, "wiki/a.md", "see [[later]] and [e](%E5%BE%8C.md)");
+    assert_eq!(b.unresolved_links().len(), 1);
+
+    let later = written(&mut b, "wiki/topics/later.md", "me: [[later]]");
+    assert_eq!(later.concept.unwrap().links[0].resolved.as_deref(), Some("topics/later"));
+    written(&mut b, "wiki/後.md", "");
+    assert_eq!(b.unresolved_links(), vec![]);
+    assert_eq!(b.backlinks_of("topics/later"), vec!["a"]);
+    assert_eq!(b.backlinks_of("後"), vec!["a"]);
+
+    // A second page of that name makes the bare link ambiguous, as a reload would find it.
+    written(&mut b, "wiki/other/later.md", "");
+    assert!(b.backlinks_of("topics/later").is_empty());
+
+    for path in ["wiki/other/later.md", "wiki/topics/later.md"] {
+        std::fs::remove_file(b.paths.resolve(path).unwrap()).unwrap();
+        b.refresh(path).unwrap();
+        let expected: Vec<&str> = if path.contains("other") { vec!["a"] } else { vec![] };
+        assert_eq!(b.backlinks_of("topics/later"), expected);
+    }
+    assert_eq!(b.unresolved_links().len(), 1);
+}
+
+#[test]
+fn dependents_walk_back_by_hops_once_per_page_through_cycles() {
+    let (_d, mut b) = open_scaffolded();
+    let opts = WriteOptions::default();
+    b.write_file("wiki/far.md", &note("Far", "[[near]]"), &opts).unwrap();
+    b.write_file("wiki/near.md", "---\ntype: Decision\nrelations:\n  depends_on: [base]\n---\n\n[[base]]\n", &opts)
+        .unwrap();
+    b.write_file("wiki/base.md", &note("Base", "[[far]]"), &opts).unwrap();
+
+    let found = b.dependents_of("base", 5);
+    let seen: Vec<_> = found.iter().map(|d| (d.id.as_str(), d.depth, d.via.as_str(), d.relation.as_deref())).collect();
+    assert_eq!(seen, vec![("near", 1, "base", Some("depends_on")), ("far", 2, "near", None)]);
+    assert_eq!(b.dependents_of("base", 1).len(), 1);
+}

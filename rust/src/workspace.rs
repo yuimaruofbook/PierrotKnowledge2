@@ -145,7 +145,7 @@ fn canvas_file_resolver(bundle: &Bundle) -> impl Fn(&str) -> Option<ResolvedFile
 }
 
 /// A concept id for what the caller typed: an id, a bundle-relative path, or a bare name.
-fn resolve_root_concept(bundle: &Bundle, raw: &str) -> Option<String> {
+pub(crate) fn resolve_root_concept(bundle: &Bundle, raw: &str) -> Option<String> {
     let text = js_trim(raw).replace('\\', "/");
     if text.is_empty() {
         return None;

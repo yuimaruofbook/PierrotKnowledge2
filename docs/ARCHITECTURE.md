@@ -4,7 +4,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ Bun process (okf ui, or the headless server)         │
+│ okf: `okf ui`, or `okf serve` headless (Rust or Bun) │
 │                                                      │
 │   Workspace ──┬── Bundle    (okf/)  concepts + graph │
 │               ├── FtsIndex  (rag/)  SQLite FTS5      │
@@ -27,7 +27,7 @@ the MCP server are both thin adapters over it — which is what makes a human
 edit and an agent edit genuinely symmetric rather than merely similar.
 
 The webview owns no filesystem capability. Every path it knows came from the
-Bun side over RPC.
+server side over RPC.
 
 ## Layer contract
 
@@ -54,7 +54,8 @@ restructuring. `BundleInfo.wikiDir` tells the UI which layout it got.
    pass (every id must be known first) → invert the graph into backlinks →
    `FtsIndex.sync` reindexes only what changed by mtime.
 2. **Edit** — resolve and layer-check the path → write → reparse → update the
-   FTS row → append one row to `log.md`.
+   FTS row → append one row to `log.md`. When the page is new, links elsewhere
+   that name it are resolved again, so the graph matches what a reload would find.
 3. **Search** — text is bigram-normalised, quoted per term into an FTS5 `MATCH`
    expression, then ranked by BM25 over chunks with the title weighted 12× and
    the heading 4× the body.

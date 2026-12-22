@@ -29,7 +29,7 @@ use crate::shared::okf::loop_::RunStatus;
 use crate::shared::okf::para::{para_of, parse_para_class, ParaClass, PARA_ORDER};
 use crate::shared::okf::workspace_files::{Task, TaskStatus};
 use crate::shared::types::SearchFilters;
-use crate::workspace::{CanvasFromLinks, TaskChanges, TaskInput, Workspace};
+use crate::workspace::{resolve_root_concept, CanvasFromLinks, TaskChanges, TaskInput, Workspace};
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use regex::Regex;
 use serde::Serialize;
@@ -184,53 +184,41 @@ fn filters_from(args: &Args) -> SearchFilters {
     filters
 }
 
-/// `para_depth` and `link_depth`, validated, or the message to fail with.
+/// An optional integer from `min` to `max`, or the message to fail with.
 ///
 /// Rejected rather than clamped: a depth is a scope the caller chose on
 /// purpose, and silently reading a different scope than the one asked for
 /// would return an answer to another question.
-fn range_from(args: &Args) -> std::result::Result<(Option<i64>, Option<i64>), ToolResult> {
-    let check = |key: &str, min: i64, max: i64| -> std::result::Result<Option<i64>, ToolResult> {
-        let value = match args.get(key) {
-            None | Some(Value::Null) => return Ok(None),
-            Some(value) => value,
-        };
-        let whole = match value {
-            Value::Number(n) => n.as_f64().filter(|f| f.fract() == 0.0 && *f >= min as f64 && *f <= max as f64),
-            _ => None,
-        };
-        match whole {
-            Some(f) => Ok(Some(f as i64)),
-            None => Err(fail(format!(
-                "{key} must be an integer from {min} to {max}: {}",
-                js_string(value)
-            ))),
-        }
+fn int_arg(args: &Args, key: &str, min: i64, max: i64) -> std::result::Result<Option<i64>, ToolResult> {
+    let value = match args.get(key) {
+        None | Some(Value::Null) => return Ok(None),
+        Some(value) => value,
     };
-    Ok((check("para_depth", 1, 4)?, check("link_depth", 0, 2)?))
+    let whole = match value {
+        Value::Number(n) => n.as_f64().filter(|f| f.fract() == 0.0 && *f >= min as f64 && *f <= max as f64),
+        _ => None,
+    };
+    match whole {
+        Some(f) => Ok(Some(f as i64)),
+        None => Err(fail(format!(
+            "{key} must be an integer from {min} to {max}: {}",
+            js_string(value)
+        ))),
+    }
+}
+
+/// Dependents one `backlinks` answer lists; a hub page can have the whole wiki behind it.
+const MAX_DEPENDENTS: usize = 200;
+
+/// `para_depth` (1-4) and `link_depth` (0-2).
+fn range_from(args: &Args) -> std::result::Result<(Option<i64>, Option<i64>), ToolResult> {
+    Ok((int_arg(args, "para_depth", 1, 4)?, int_arg(args, "link_depth", 0, 2)?))
 }
 
 /// `depth` (0-3) and `para_depth` (1-4) for `canvas_from_links`, validated, or
 /// the message to fail with. Rejected rather than clamped, like `range_from`.
 fn canvas_range_from(args: &Args) -> std::result::Result<(Option<i64>, Option<i64>), ToolResult> {
-    let check = |key: &str, min: i64, max: i64| -> std::result::Result<Option<i64>, ToolResult> {
-        let value = match args.get(key) {
-            None | Some(Value::Null) => return Ok(None),
-            Some(value) => value,
-        };
-        let whole = match value {
-            Value::Number(n) => n.as_f64().filter(|f| f.fract() == 0.0 && *f >= min as f64 && *f <= max as f64),
-            _ => None,
-        };
-        match whole {
-            Some(f) => Ok(Some(f as i64)),
-            None => Err(fail(format!(
-                "{key} must be an integer from {min} to {max}: {}",
-                js_string(value)
-            ))),
-        }
-    };
-    Ok((check("depth", 0, 3)?, check("para_depth", 1, 4)?))
+    Ok((int_arg(args, "depth", 0, 3)?, int_arg(args, "para_depth", 1, 4)?))
 }
 
 enum DateArg {
@@ -756,7 +744,19 @@ fn dispatch(ws: &mut Workspace, name: &str, args: &Args) -> Result<ToolResult> {
             if id.is_empty() {
                 return Ok(fail("'id' is required"));
             }
-            Ok(json_text(&ws.require_bundle()?.backlinks_of(&id)))
+            let depth = try_result!(int_arg(args, "depth", 1, 5));
+            let bundle = ws.require_bundle()?;
+            // An empty answer reads as "nothing depends on this", so a typo must not produce one.
+            let Some(found) = resolve_root_concept(bundle, &id) else {
+                return Ok(fail(format!("No concept matches id: {id}")));
+            };
+            let Some(depth) = depth else {
+                return Ok(json_text(&bundle.backlinks_of(&found)));
+            };
+            let mut dependents = bundle.dependents_of(&found, depth);
+            let total = dependents.len();
+            dependents.truncate(MAX_DEPENDENTS);
+            Ok(json_text(&json!({ "id": found, "total": total, "dependents": dependents })))
         }
 
         "check_conformance" => {

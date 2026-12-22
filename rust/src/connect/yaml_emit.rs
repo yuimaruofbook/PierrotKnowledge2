@@ -384,8 +384,7 @@ fn block_string(value: &str, ctx: &Ctx, force_block_indent: bool) -> String {
         Some(_) => "",
     };
     let mut body = &value[..end_start];
-    let end_text;
-    if !end.is_empty() {
+    let end_text = if !end.is_empty() {
         if let Some(stripped) = end.strip_suffix('\n') {
             end = stripped;
         }
@@ -398,10 +397,10 @@ fn block_string(value: &str, ctx: &Ctx, force_block_indent: bool) -> String {
                 s.push_str(indent);
             }
         }
-        end_text = s;
+        s
     } else {
-        end_text = String::new();
-    }
+        String::new()
+    };
 
     let mut start_with_space = false;
     let mut start_end = body.len();
