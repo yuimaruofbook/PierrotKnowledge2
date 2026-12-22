@@ -24,6 +24,9 @@
   directory behind, and a directory named `index.md`, `log.md` or `AGENTS.md`
   was reported as that file being present. Both builds now require a file. The
   type definitions move to 1.5.0 with it. The Rust binaries need no Bun.
+- **Updating on Windows has a second way to unpack.** `Expand-Archive` can exit
+  successfully having written nothing; the update now checks what arrived and
+  falls back to the `tar.exe` Windows ships.
 - The Bun build no longer indexes a skill or loop file edited outside the app.
 - CI runs the TypeScript and Rust/Bun parity tests, which it never did.
 

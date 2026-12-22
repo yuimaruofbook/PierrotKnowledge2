@@ -436,7 +436,7 @@ describe("the target catalogue", () => {
 
     if (!existsSync(binary)) {
       // `bun run build:headless` has not been run in this checkout.
-      expect(serverSpecFor(repo, "C:/notes").command).toBe("bun");
+      expect(serverSpecFor(repo, "C:/notes").command).toBe(bunCommand());
       return;
     }
 

@@ -1,7 +1,7 @@
 //! Reading and extracting the release archive (`src/bun/update-zip.ts`).
 //!
 //! Extraction is delegated to the OS rather than reimplemented: Windows has
-//! `Expand-Archive`, and everywhere else has `unzip` or `bsdtar`. A
+//! `Expand-Archive` and bsdtar, and everywhere else has `unzip` or `bsdtar`. A
 //! hand-rolled inflater would be a second place for a path-traversal bug to
 //! live, and the archive comes from the network.
 //!
@@ -131,21 +131,25 @@ pub fn extract_zip(archive_path: &str, into: &str) -> Result<String, String> {
     }
     fsx::mkdir_p(into).map_err(|e| e.to_string())?;
 
-    // Extractors to try, in order. More than one on Unix because neither is
-    // guaranteed: `unzip` is absent from minimal Linux images, and `bsdtar`
-    // (as `tar`) is what macOS ships.
+    // Extractors to try, in order. More than one because none is guaranteed:
+    // `Expand-Archive` has exited 0 having written nothing on GitHub's runners,
+    // `unzip` is absent from minimal Linux images, and `bsdtar` (as `tar`) is
+    // what macOS ships.
     let candidates: Vec<Vec<String>> = if cfg!(windows) {
+        let system_root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into());
         vec![vec![
             "powershell".into(),
             "-NoProfile".into(),
             "-NonInteractive".into(),
             "-Command".into(),
             format!(
-                "Expand-Archive -LiteralPath '{}' -DestinationPath '{}' -Force",
+                "Expand-Archive -LiteralPath '{}' -DestinationPath '{}' -Force -ErrorAction Stop",
                 archive_path.replace('\'', "''"),
                 into.replace('\'', "''")
             ),
-        ]]
+        ],
+        // bsdtar, by absolute path: `tar` on PATH may be GNU tar, which cannot read a zip.
+        vec![nodepath::join(&[&system_root, "System32", "tar.exe"]), "-xf".into(), archive_path.into(), "-C".into(), into.into()]]
     } else {
         vec![
             vec!["unzip".into(), "-q".into(), "-o".into(), archive_path.into(), "-d".into(), into.into()],
@@ -172,9 +176,12 @@ pub fn extract_zip(archive_path: &str, into: &str) -> Result<String, String> {
                 problems.push(format!("{}: {detail}", command[0]));
                 continue;
             }
-            Ok(_) => {}
+            // Judged by what arrived, not by the exit code.
+            Ok(_) => match find_root(into) {
+                Ok(root) => return Ok(root),
+                Err(e) => problems.push(format!("{}: {e}", command[0])),
+            },
         }
-        return find_root(into);
     }
 
     let listed: Vec<String> = problems.iter().map(|p| format!("  {p}")).collect();
@@ -370,14 +377,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let junk = write_zip(&dir, b"this is not a zip file at all");
         let into = nodepath::join(&[&dir.path().to_string_lossy(), "out"]);
-        // Either the OS tool rejects it (listed per extractor), or it exits 0
-        // having extracted nothing and the missing package.json is reported.
         let err = extract_zip(&junk, &into).unwrap_err();
-        assert!(
-            err.starts_with("展開に失敗しました。
-  ") || err.starts_with("展開結果に package.json"),
-            "{err}"
-        );
+        assert!(err.starts_with("展開に失敗しました。\n  "), "{err}");
     }
 
     #[test]

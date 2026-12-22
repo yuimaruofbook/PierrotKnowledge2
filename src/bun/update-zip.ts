@@ -2,7 +2,7 @@
  * Reading and extracting the release archive.
  *
  * Extraction is delegated to the OS rather than reimplemented: Windows has
- * `Expand-Archive`, and everywhere else has `unzip`. A hand-rolled inflater
+ * `Expand-Archive` and bsdtar, and everywhere else has `unzip`. A hand-rolled inflater
  * would be a second place for a path-traversal bug to live, and the archive
  * comes from the network.
  *
@@ -12,6 +12,7 @@
 
 import { chmod, mkdir, readdir, rm, stat } from "fs/promises";
 import { join } from "path";
+import { errorMessage } from "../shared/errors";
 import type { ReleaseManifest } from "./update";
 
 /**
@@ -93,7 +94,8 @@ export async function readManifestFromZip(
 /**
  * Extractors to try, in order.
  *
- * Several on Unix because none is guaranteed: `unzip` is absent from plenty of
+ * Several because none is guaranteed: `Expand-Archive` has exited 0 having
+ * written nothing on GitHub's runners, `unzip` is absent from plenty of
  * Linux installs (stock Ubuntu included), `tar` is bsdtar on macOS but GNU tar
  * — which cannot read a zip — on Linux, and Python's own zipfile module is the
  * one most often present when the others are not. Trying each and reporting
@@ -108,8 +110,10 @@ export function extractCommands(platform: NodeJS.Platform, archivePath: string, 
         "-NoProfile",
         "-NonInteractive",
         "-Command",
-        `Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${into.replace(/'/g, "''")}' -Force`,
+        `Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${into.replace(/'/g, "''")}' -Force -ErrorAction Stop`,
       ],
+      // bsdtar, by absolute path: `tar` on PATH may be GNU tar, which cannot read a zip.
+      [join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), "-xf", archivePath, "-C", into],
     ];
   }
   return [
@@ -160,7 +164,12 @@ export async function extractZip(archivePath: string, into: string): Promise<str
     }
 
     if (process.platform !== "win32") await makeTraversable(into);
-    return findRoot(into);
+    try {
+      // Judged by what arrived, not by the exit code.
+      return await findRoot(into);
+    } catch (error) {
+      problems.push(`${command[0]}: ${errorMessage(error)}`);
+    }
   }
 
   throw new Error(

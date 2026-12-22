@@ -25,10 +25,11 @@ describe("extractCommands", () => {
     expect(python).toEqual(["python3", "-m", "zipfile", "-e", "/tmp/a b.zip", "/tmp/o u t"]);
   });
 
-  test("Windows uses Expand-Archive with quotes escaped", () => {
-    const [command] = extractCommands("win32", "C:\\x\\it's.zip", "C:\\out");
+  test("Windows uses Expand-Archive with quotes escaped, then its own bsdtar", () => {
+    const [command, tar] = extractCommands("win32", "C:\\x\\it's.zip", "C:\\out");
     expect(command![0]).toBe("powershell");
     expect(command!.at(-1)).toContain("'C:\\x\\it''s.zip'");
+    expect(tar![0]).toMatch(/System32[\\/]tar\.exe$/);
   });
 });
 
