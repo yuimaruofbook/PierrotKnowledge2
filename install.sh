@@ -50,7 +50,7 @@ found="$(curl -fsSL --max-time 30 -H 'Accept: application/vnd.github+json' \
       $2 == "digest" && hit { digest = $4 }
       $2 == "browser_download_url" && hit && digest != "" && out == "" { out = digest " " $4 }
       END { print out }')" || found=""
-[ -n "$found" ] || die "最新リリースに $name が見つかりません。"
+[ -n "$found" ] || die "最新リリースに $name が見つかりません。Rust (cargo) を入れ、リリースの zip を展開して bash SETUP.command を実行してください。"
 digest="${found%% *}"
 url="${found#* }"
 

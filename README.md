@@ -1,460 +1,237 @@
 # PierrotKnowledge2
 
 A local knowledge base that a person and an AI agent can both work in, using
-the same plain Markdown files as the source of truth.
+the same plain Markdown files.
 
-No database to sync, no proprietary format, no account. A bundle is a folder of
-`.md` files you can read in any editor, keep in Git, and open again in ten
-years.
+No account, no proprietary format, no separate database to sync. A bundle is a
+folder of `.md` files you can read in any editor, keep in Git, and open again
+in ten years.
 
 日本語のドキュメントは [docs/ja/usage.md](docs/ja/usage.md)。
 
 ---
 
-## Three ways to run it
-
-They are separate processes that share a folder, not a client and a server.
-Nothing coordinates them except the files on disk — which is the whole design:
-there is one write path, so a human edit and an agent edit cannot disagree.
-
-| | What it is | Who runs it | Resident memory |
-|---|---|---|---|
-| **`ui`** | The full interface, served to a browser you already have open | **you** | **about 60 MB**: server 11 MB + browser tab 49 MB |
-| **Headless** | MCP server over stdio, no interface at all | **an agent** | **9 MB** |
-| **CLI** | One command, one answer, exits | either | — (0.04 s per run) |
-
-**Agents run headless. Always.** An agent host — Claude Code, Codex, opencode,
-Hermes — spawns `build/headless/okf-mcp.exe` itself and talks to it over stdio.
-It is one process with no page attached, which is where the difference between
-9 MB and 60 MB comes from. Never point an agent at `ui` mode: that interface
-speaks RPC to a browser, not MCP, and there is nothing there for an agent to
-call.
-
-Setup installs it; register it with `SETUP.bat -Connect` or from the
-connections panel. Configs written by versions up to 0.11 that start
-`bun run …/standalone.ts` keep working where Bun is installed; registering
-again replaces them with the binary.
-
-There was a fourth mode: a packaged desktop window, removed at 0.5.0. See
-[Honest numbers](#honest-numbers) for why.
-
-Measured on this machine, Windows 11. Method and raw data:
-[docs/BENCHMARK.md](docs/BENCHMARK.md).
-
-### What each one exposes
-
-The two halves of the application are deliberately separate surfaces:
-
-- **46 RPC methods** — what the interface calls. `ui` mode exposes this and
-  nothing else.
-- **54 MCP tools** — what an agent calls. Headless exposes this and nothing
-  else, over stdio.
-- **The CLI** reaches every one of the 54 tools plus `info`, `watch`, `ui`,
-  `serve`, `update` and `rmux`.
-
-**The interface does not serve MCP.** An agent working alongside you is a
-second process — the headless server, started by the agent's own host — and the
-two meet in the files. That is why an agent's edit shows up in your page a
-moment later rather than through any connection between them.
-
----
-
-## Honest numbers
-
-| | `ui` mode | Desktop (removed at 0.5.0) | Obsidian |
-|---|---|---|---|
-| Resident memory | **about 60 MB** | 633 MB | 424 MB |
-| ├ the app itself | 11 MB (Rust server) | 241 MB | — |
-| └ the page's renderer | 49 MB (browser tab) | 360 MB (6 renderer processes) | — |
-| On disk after setup | **about 20 MB** | — | 373 MB |
-
-The desktop column is left blank rather than estimated: that build no longer
-exists to measure.
-
-The programs are two self-contained executables with no runtime beside them:
-`okf` (the CLI and the interface's server, 11 MB) and `okf-mcp` (what an agent
-spawns: 8 MB, about **9 MB resident**, 15 MB on 1,500 notes, first answer in
-**33 ms**). Until 0.11 there was a second build of both in TypeScript on Bun,
-which took 95 MB resident headless and 86 MB serving the page. It answered
-identically, so keeping it meant writing every change twice for no gain; it was
-removed in 0.12.0. Its recorded answers are now the tests the Rust build has to
-pass.
-
-**The desktop build was not light and never became light.** At 633 MB it was
-heavier than Obsidian. The premise this project began with — that the system
-WebView would beat a bundled Chromium — did not hold: Windows starts six of
-those renderer processes for one window, measured at 360 MB, and the packaging
-layer added a second copy of the Bun runtime. Neither was something this
-codebase could fix.
-
-So it is gone. By the end it was the same Vite bundle, the same RPC surface
-and the same `Workspace` as `ui` mode, and its *only* exclusive capability was
-the native folder dialog — which the OS opens for any process that asks, and
-now does (`rust/src/platform.rs`). What that left was 5× the memory and a
-patched pin of a young desktop framework, for a dialog.
-
-One thing was genuinely lost, and it is worth naming rather than burying: a
-page in your browser is reachable by your browser extensions, and a window was
-not. `ui` binds to loopback and mints a per-run token, but an extension with
-host access to `127.0.0.1` can read the page. If that matters for your threat
-model, open it in a browser profile with no extensions.
-
----
-
 ## Install
 
-One command per platform. Setup installs the build for your platform, verified
-against the release's digest, and needs nothing else.
-
-**The one-liner** — the whole application is one binary (about 11 MB, with
-the interface inside it). This downloads the one for your machine, verifies it
-against the release's digest and runs `okf setup`: a starter bundle and a
-Desktop icon. No Rust, no Bun, nothing to unzip. Run it again later and it
-updates instead.
+**Windows**, in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/yuimaruofbook/PierrotKnowledge2/main/install.ps1 | iex
 ```
 
+**Linux**:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/yuimaruofbook/PierrotKnowledge2/main/install.sh | bash
 ```
 
-The digest check covers the binary, not the script: as with any `| bash`
-install, you are trusting this repository's `main` branch. To read it first,
-download `install.sh` / `install.ps1`, look, then run the file.
+This downloads one program of about 11 MB with the interface inside it, checks
+it against the SHA-256 GitHub records for the release, creates a starter bundle
+and puts an icon on the Desktop. There is nothing else to install. Run it again
+to update.
 
-Binaries exist for Windows (x64, ARM64), macOS (Apple silicon, Intel) and
-Linux (x64, ARM64; static, so any distribution including Alpine). It lands in
-`%LOCALAPPDATA%\PierrotKnowledge2` or `~/.local/share/PierrotKnowledge2`; set
-`OKF_INSTALL_DIR` to choose. From there:
+It lands in `%LOCALAPPDATA%\PierrotKnowledge2` or
+`~/.local/share/PierrotKnowledge2`; set `OKF_INSTALL_DIR` to choose. The check
+covers the program, not the script: to read the script first, download
+`install.ps1` or `install.sh`, look, then run the file.
 
-```
-okf setup --connect     register with every agent host found (they start `okf serve`)
-okf update --apply      replace the binary with the newest release, verified
-okf uninstall           show what removing it involves; nothing happens until --apply
-```
+### From the release zip
 
-The zip below is the same application as source, for development. On a platform
-with no binary, setup builds it there if a Rust toolchain (`cargo`) is
-installed.
+The zip on the [releases page](https://github.com/yuimaruofbook/PierrotKnowledge2/releases)
+is the same application with its source and double-click files.
 
-**From a downloaded zip, Windows** — double-click `SETUP.bat`, or:
+| | Windows | Linux / macOS |
+|---|---|---|
+| Set up | `SETUP.bat` | `bash SETUP.command` |
+| Set up and register with your agents | `SETUP.bat -Connect` | `bash SETUP.command --connect` |
+| Update | `UPDATE.bat` | `bash UPDATE.command` |
+| Uninstall | `UNINSTALL.bat` | `bash UNINSTALL.command` |
 
-```
-SETUP.bat
-```
+Setup downloads and verifies the programs, or builds them if you have a Rust
+toolchain (`cargo`). It is safe to run again.
 
-**macOS / Linux** — from the folder you unzipped into:
+### Which systems work
 
-```bash
-bash SETUP.command
-```
+| | Status |
+|---|---|
+| **Windows** x64 | Developed, measured and used here |
+| **Windows** ARM64, **Linux** x64 and ARM64 | Built and tested automatically for each release; not tried by hand |
+| **macOS** | Best effort. A release may come without a macOS program; then use the zip with `cargo` installed. Not tried on a real Mac |
 
-> **`bash`, not `./`.** The current release ships with the executable bit set,
-> so `./SETUP.command` works too — but `bash` works no matter how the copy on
-> disk got there. Setup also clears macOS's quarantine flag, so double-clicking
-> works from then on.
-
-Either one installs the two programs (built with `cargo` if you have it,
-otherwise downloaded and verified), scaffolds a starter bundle and puts a launcher on the Desktop. Both are safe to re-run.
-
-Add `-Connect` (Windows) or `--connect` (macOS / Linux) to also register this
-bundle with every agent host found on the machine — Claude Code, Codex,
-opencode and the rest. Each tool's own config is backed up before one entry is
-added, and nothing else in it is touched.
-
-To update later, double-click `UPDATE.bat` (or `bash UPDATE.command`); to
-remove it, `UNINSTALL.bat` (or `bash UNINSTALL.command`). Each shows what it
-is about to do and asks once; your notes are never touched.
-
-Then, **from the folder you installed into**:
-
-```powershell
-.\PierrotKnowledge2 ui        the interface, in your browser
-.\PierrotKnowledge2 Update    check for a new release
-```
-
-```bash
-./PierrotKnowledge2 ui        # macOS / Linux
-```
-
-> **The `.\` is not optional.** Setup does not put this folder on your `PATH`,
-> and PowerShell never runs a program from the current directory without being
-> told to — a bare `PierrotKnowledge2 Update` answers
-> `CommandNotFoundException`. Add the folder to `PATH` yourself if you would
-> rather type it without the prefix.
-
-`ui` binds to `127.0.0.1`, mints a token for the run and opens the URL. Nothing
-reaches the network, and no other page in the browser can drive it.
-
-> The command is named after the application rather than `okf` — a short,
-> generic word likely to collide with something else on the same PATH. `okf`
-> still works.
+Details: [docs/ja/platforms.md](docs/ja/platforms.md).
 
 ---
 
-## The three layers
+## Use it
+
+There are three ways in. They are separate processes that meet in the files, so
+an agent's edit shows up in your open page a moment later.
+
+| | What it is | Who runs it | Memory |
+|---|---|---|---|
+| **`ui`** | The interface, in the browser you already have open | you | about 9 MB, plus about 50 MB for the browser tab |
+| **Headless** | An MCP server over stdio, with no interface | an agent | about 8 MB |
+| **Commands** | One command, one answer, exits | either | about 0.05 s per run |
+
+Measured on Windows 11 with a small bundle. Larger bundles and the method:
+[docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+From the folder of the zip install:
+
+```powershell
+.\PierrotKnowledge2 ui        # the interface; Ctrl+C stops it
+.\PierrotKnowledge2 --help    # every command
+```
+
+On Linux and macOS write `./` instead of `.\`. The prefix is needed because
+setup does not change your `PATH`. With the one-line install the program is
+`okf` in the folder named above, and takes the same commands.
+
+`ui` listens on `127.0.0.1` only and makes a new token for each run, so other
+machines and other pages cannot use it. A browser extension that may read
+`127.0.0.1` can read the page; use a profile without extensions if that matters
+to you.
+
+### Connect an agent
+
+Run setup with `-Connect` / `--connect`, or press **すべてのエージェントに登録**
+in the connections panel. It adds one entry to the config of each agent it finds
+and backs the file up first. Known agents: Claude Code, Codex, opencode, Hermes
+Agent, Cursor, Antigravity, [Strata](https://github.com/Niko1221/Strata) and
+[Unsloth Desktop](https://github.com/unslothai/unsloth). For a few of them the
+app shows you a command or a snippet instead of editing their file.
+
+For any other tool that speaks MCP, this prints the entry to paste:
+
+```powershell
+.\PierrotKnowledge2 mcp-config --format json    # or toml, opencode, yaml, command
+```
+
+Agents start the headless server themselves. Do not point one at `ui`: that
+page does not speak MCP.
+
+---
+
+## What is in a bundle
 
 ```
 bundle/
-├── MAP.md     Where everything is. Read this first.
-├── human.md   Who the user is
-├── Task.md    Open work, and recently finished work
-├── raw/       Layer 1 — source material, as it arrived
-├── wiki/      Layer 2 — the canonical, curated knowledge
-└── .rag/      Layer 3 — derived search index (rebuildable, never hand-edited)
+├── MAP.md         Where everything is. Agents read this first.
+├── SYSTEMMAP.md   How the system itself is laid out and extended
+├── human.md       Who you are and how you want work done
+├── Task.md        Open work, and recently finished work
+├── raw/           Source material, as it arrived
+├── wiki/          The curated knowledge
+│   ├── AGENTS.md      The rules for agents
+│   ├── daily/         One note per day
+│   ├── 1-projects/    Active, has an end
+│   ├── 2-areas/       Ongoing, no deadline
+│   ├── 3-resources/   Useful knowledge (the default)
+│   ├── 4-archive/     Not in use now
+│   ├── skills/        Procedures: <category>/<name>/SKILL.md
+│   ├── loops/         Repeatable tasks, one file each
+│   ├── knowhow/       Short lessons agents leave for each other
+│   ├── bases/         List and table views (.base)
+│   ├── graph/         Canvases and the graph's vocabulary
+│   ├── activity/      Summaries of what changed
+│   ├── index.md
+│   └── log.md         Every write, and who made it
+└── .rag/          The search index. Derived; safe to delete.
 ```
 
-The three files at the top are **not** layers and sit deliberately outside
-them. The layers are three stages of one material — sources, curated
-knowledge, derived index — and these are not that material.
-
-Who may write where:
-
-| | `raw/` | `wiki/` | `.rag/` |
-|---|---|---|---|
-| Human | yes | yes | through the app |
-| Agent | **no** | yes | through the app |
-
-`raw/` is the human's inbox: originals go there, and imports from Notion,
-GitHub, Google Drive or Obsidian land there. An agent cannot write to it, so
-the record of what actually arrived can never be rewritten by the thing
-summarising it.
-
-### Inside `wiki/`
-
-```
-wiki/
-├── AGENTS.md      The full contract for agents
-├── daily/         One dated note per day
-├── 1-projects/    PARA — active, has an end
-├── 2-areas/       PARA — ongoing interest, no deadline
-├── 3-resources/   PARA — useful knowledge (default)
-├── 4-archive/     PARA — not currently in use
-├── skills/        <category>/<name>/SKILL.md
-├── loops/         One repeatable-task design per file
-├── index.md       OKF §8 reserved
-└── log.md         OKF §9 reserved
-```
-
-**PARA sets search rank.** The same hit scores higher in `1-projects/` than in
-`4-archive/`, and archived pages are excluded from skill selection entirely.
+**An agent cannot write to `raw/`**, so the record of what actually arrived is
+never rewritten by the thing summarising it. Imports from other services land
+there.
 
 ---
 
 ## Features
 
-### Writing
+### For you
 
-- **Reading view first.** Opening a document shows it rendered — frontmatter
-  and link syntax are not what you should see on a page you came to read.
-- One writing surface: the editor and the preview are the same pane.
-- Format bar — headings, bold, italic, strikethrough, code, three kinds of
-  list, quote, link, table, rule, alignment. Everything toggles.
-- Width slider, full width by default, persisted.
-- **Pasting keeps Markdown.** HTML from another tool is converted, not
-  flattened.
-- Wikilinks with completion, backlinks (`depth` follows them back, to see what a
-  change would affect), unresolved-link report. Renaming a page
-  rewrites every link to it.
-- Full-text search with **CJK bigram indexing**, so Japanese matches without
-  word boundaries.
-- **開く shows the OS's own folder dialog**, even though the page is in a
-  browser: the page asks the server and the server asks the OS. Where there is
-  no desktop session to ask — a container, an SSH shell — it falls back to
-  asking for the path as text.
-
-### Daily notes
-
-`wiki/daily/YYYY-MM-DD.md`, one action to open or create. Indexed like any
-other page, so "what did I decide last Tuesday" is answerable.
-
-Unchecked items under `## タスク` are moved into `Task.md` by
-`collect_daily_tasks`, then ticked and stamped with the id they became — so
-the transfer is idempotent and a requirement written in a day's notes does not
-vanish tomorrow.
+- Documents open rendered; editing happens in the same pane.
+- Formatting bar, `[[wikilinks]]` with completion, and pasting that turns HTML
+  into Markdown.
+- Renaming a page rewrites every link to it. Backlinks can be followed several
+  steps, to see what a change would affect.
+- Full-text search that works for Japanese, which has no spaces between words.
+- Daily notes. Unchecked items under `## タスク` can be moved into `Task.md`.
+- Bases (`.base`) and canvases (`.canvas`) in the formats Obsidian reads.
 
 ### For agents
 
-- **`MAP.md`** is a routing table naming the one file that answers each kind of
-  question. Measured: MAP is 522 tokens against 2342 for reading all four
-  orientation files.
-- **SkillSpace** — agents see only each skill's name and description and open a
-  body once chosen. Measured 58% fewer tokens than loading every procedure.
-- **Retrieval without a model.** `retrieve` is BM25 over heading-sized chunks
-  in one SQLite file: no embeddings, no vector store, no key. A page is found
-  by its own `description` and tags as well as its text, pages the rest of the
-  wiki links to rank higher, and `queries` takes other wordings of the same
-  question so one call replaces several retries (the agent calling it is
-  already a model, so it writes the paraphrases). `budget_tokens` budgets in
-  estimated tokens, which is how a context window is actually spent: a
-  Japanese character costs about a token, four Latin letters cost one. On the
-  small evaluation set in the tests, recall@3 is 0.75 (0.94 with extra
-  phrasings) against 0.38 before. The honest limit is a question that shares
-  no vocabulary with its answer; for that, point retrieval at an embedding
-  server you already run (not built in yet). See
-  [Architecture](docs/ARCHITECTURE.md#retrieval-index).
-- **`list_tasks`** returns open work by default.
-- **Loops** — one repeatable task is one file; the last 5 runs keep their full
-  journal, the next 20 collapse to a line, older ones to a count.
-- **RMUX** — work that outlives a single tool call goes in a terminal session.
-  `.\PierrotKnowledge2 rmux run` returns exactly when the command does, with
-  the byte stream rather than the visible screen.
+- **54 MCP tools**, also available as commands.
+- **Search without a model or a key.** `retrieve` ranks sections with BM25 from
+  one SQLite file and returns them with citations, within a token budget. On the
+  16-question test set the right page is in the first three results for 75% of
+  questions, and 94% when the agent also passes other wordings. A question that
+  shares no words with its answer will not be found.
+- **Skills** are listed by name and description, and opened only when chosen.
+- **Loops** keep the goal, checks and run history of a repeatable task.
+- **Know-how** carries short lessons from one agent to the next.
+- **Long commands** can run in a terminal session through
+  [RMUX](docs/ja/cli.md), if you have it installed.
 
 ### Connections
 
-One panel, one page, three sections.
+- **Other services over MCP**: Notion, GitHub, Google Drive, Obsidian or any
+  other MCP server. What you import goes to `raw/`.
+- **Local models**: Ollama, llama.cpp, LM Studio, vLLM, Strata and Unsloth. They
+  cannot run tools themselves, so the app does it for them and shows the tokens
+  used.
 
-- **External services (MCP)** — Notion, GitHub, Google Drive, **Obsidian**, or
-  anything else that speaks the protocol. The tool list and its form are built
-  from whatever the server declares, so there is no per-service code. Imports
-  land in `raw/`.
-- **Agent hosts** (11) — Claude Code, Codex, opencode, Hermes Agent, Cursor,
-  Antigravity, [Strata](https://github.com/Niko1221/Strata)'s chat and
-  [Unsloth Desktop](https://github.com/unslothai/unsloth), most offered in both a **bundle-scoped** and a **user-scoped**
-  form. One entry is added to their own config, after a backup and after
-  showing you the diff. Claude Code's user scope is the exception: it lives in
-  `~/.claude.json` alongside project state and server toggles, so the app shows
-  you the `claude mcp add` command rather than rewriting a file that big to add
-  one line. Unsloth keeps its MCP servers in a database, so it gets an
-  `mcpServers` snippet to paste into its import instead; Strata reads a file of
-  ours through `--mcp-config`.
-  **すべてのエージェントに登録** does the whole sweep in one press: every host
-  found on the machine, sequentially, with a per-host report of what was
-  written, what was already there, and what needs a command you run yourself.
-  Hosts whose CLI is not on `PATH` are skipped rather than littered with a
-  config for a tool that is not there — a checkbox includes them, for a real
-  install the probe cannot see (Cursor on Windows, usually).
-- **Anything else local that speaks MCP** — `PierrotKnowledge2 mcp-config`
-  prints the entry to paste, in the dialect you ask for (`--format json | toml
-  | opencode | yaml | command`). It is built from the same `server_spec_for` the
-  one-press connection uses, so a pasted config and a written one cannot
-  describe different servers. Printed rather than written, because editing a
-  config whose shape has not been verified is how a connection ends up looking
-  successful while the tool never reads it.
-- **Orchestrators** — [Orca](https://github.com/stablyai/orca) has no MCP
-  config of its own; it runs Codex, Claude Code, opencode or Pi each in its own
-  git worktree. Connect the underlying agent, and use a **user-scoped** entry:
-  a worktree is never the bundle directory, so project-scoped config is never
-  found there. For Claude Code that scope lives in `~/.claude.json`, which also
-  holds project state — so this app shows you the `claude mcp add` command
-  rather than editing that file.
-- **Local model servers** (6) — Ollama, llama.cpp, LM Studio, vLLM, Strata and
-  Unsloth Desktop are
-  *not* MCP clients; they emit tool calls with nothing to execute them, so this
-  app runs the agent loop itself with the token spend shown as it happens.
-  Ports and required flags come from each vendor own docs — vLLM in particular
-  ignores every tool unless started with both `--enable-auto-tool-choice` and
-  `--tool-call-parser`. Unsloth's API is authenticated: its `sk-unsloth-…` key
-  is read from `UNSLOTH_API_KEY` (Strata's, when it has one, from
-  `STRATA_API_KEY`) and never written to a file. The panel opens on a server
-  that is actually installed, and one that is not running says so beside the
-  model picker instead of raising an error.
-
-Credentials are never typed into this app.
-
-### Updating
-
-Double-click `UPDATE.bat` (Windows) or run `bash UPDATE.command` (macOS /
-Linux). It checks, verifies and shows the release notes, asks once, and on `y`
-installs the release and the new version's verified programs (the interface
-ships prebuilt). Quit the app and any agent using it first: a
-running binary cannot be replaced, and that step is reported as failed.
-
-> **Coming from 0.8.0 or earlier?** `UPDATE.bat` arrives with 0.8.1, so that
-> one update is the command form below, followed by `bun install` and
-> `bun run build:view`. From then on, double-click.
-
-The command form:
-
-```powershell
-.\PierrotKnowledge2 Update           check, verify, show the release notes
-.\PierrotKnowledge2 Update --apply   install
-```
-
-When a newer release exists and you are online, the interface shows a pulsing
-indicator; opening it renders the release notes.
-
-`--apply` alone replaces source, never `build/`, where the programs are. It
-names each one that is still the previous release and the command that brings
-it level; `--apply --rebuild` (what `UPDATE.bat` passes) does it for you.
-
-### Uninstalling
-
-Double-click `UNINSTALL.bat` (Windows) or run `bash UNINSTALL.command`
-(macOS / Linux). Both show the plan and ask once; `y` carries it out. The
-command form keeps the two steps apart:
-
-```powershell
-.\PierrotKnowledge2 Uninstall           show the plan
-.\PierrotKnowledge2 Uninstall --apply   carry it out
-```
-
-```bash
-bash UNINSTALL.command                  # show the plan, ask, carry it out
-bash UNINSTALL.command --apply          # carry it out without asking
-```
-
-The plan lists what **survives** before it lists what goes, because that is the
-only question anyone uninstalling has. Bundles are never touched, and a bundle
-found inside the install directory aborts the whole thing. What it does do is
-the tedious part: take our entry back out of every agent host config, so none
-of them reports a broken MCP server for a program that no longer exists. Those
-files are backed up before being edited. The install folder itself is left for
-you to delete once the app has stopped — a running process cannot remove its
-own executable.
+The app never asks you to type a credential into it. API keys for local servers
+are read from the environment.
 
 ---
 
-Downloads are verified against the SHA-256 GitHub computes server-side.
-Versions come from a manifest inside the archive rather than the tag, and
-**an update that would go backwards is refused**. Replaced files are moved to a
-timestamped backup, never deleted, and `--rollback` puts them back.
+## Updating and uninstalling
 
-**An update never touches a bundle**: it writes only to an allowlist of paths
-inside the install directory, and refuses outright if a bundle is found inside
-it. Upgrading from before 0.3.0 →
+| | From the zip | One-line install |
+|---|---|---|
+| Check for a release | `.\PierrotKnowledge2 Update` | `okf update` |
+| Install it | `UPDATE.bat` | `okf update --apply` |
+| See what uninstalling does | `.\PierrotKnowledge2 Uninstall` | `okf uninstall` |
+| Uninstall | `UNINSTALL.bat` | `okf uninstall --apply` |
+
+- **Your notes are never touched** by either.
+- An update is verified before anything is replaced, and never goes to an older
+  version. With the zip, replaced files are kept in `.okf-backup` and
+  `Update --rollback <folder>` puts them back.
+- Uninstalling also takes this app's entry back out of your agents' configs.
+
+**Coming from 0.11 or earlier?** Update as usual. The Bun server is gone since
+0.12.0; if yours ran on it, the programs are downloaded on the first start. An
+agent entry that begins `bun run …/standalone.ts` keeps working while Bun is
+installed, and registering again replaces it. From before 0.3.0, see
 [docs/ja/upgrade.md](docs/ja/upgrade.md).
 
 ---
 
-## Standards
+## Development
 
-**Open Knowledge Format v0.2.** Every concept is Markdown with YAML
-frontmatter carrying a non-empty `type`; `index.md` and `log.md` are reserved
-and carry no frontmatter. Conformance is checked on write and on demand.
-Clause-by-clause audit: [docs/CONFORMANCE.md](docs/CONFORMANCE.md).
+The server and the commands are Rust (`rust/`). The page is TypeScript without a
+framework (`src/mainview/`), built with Vite. [Bun](https://bun.sh) runs that
+build, the tests and the release script; users do not need it.
 
-The format *is* the storage. There is no separate database that could drift
-from it — `.rag/` is derived and can be deleted and rebuilt at any time.
+```bash
+bun install
+bun run build:view    # the page
+bun run build:cli     # both programs, into build/
+cargo build --release --manifest-path rust/Cargo.toml --bins    # what the tests run
+bun run check         # type check and tests
+cargo test --manifest-path rust/Cargo.toml
+```
 
----
+`bun run check` also sends the built programs about 1,900 calls and compares the
+answers with recorded ones. If an answer is meant to change, re-record it with
+`--update-snapshots` and read the difference. The recordings are made on Windows.
 
-## Built with
+**Releasing:** publish with "latest" switched off, wait until the `native`
+workflow has attached the programs, then make it the latest. Setup and the
+updater download those files, so a latest release without them breaks installs.
 
-Rust for the server and CLI · TypeScript and Vite for the page ·
-SQLite FTS5 with BM25 · MCP over NDJSON stdio. No UI framework, no bundled
-browser engine — the interface is served to the one you already run.
-
-**Developed and measured on Windows.** macOS and Linux are handled in the code
-and adjusted for — see [docs/ja/platforms.md](docs/ja/platforms.md) for what is
-and is not known. The one place the OS is touched directly is the folder dialog
-(`powershell` / `osascript` / `zenity` or `kdialog`), and it degrades to typing
-a path when there is no desktop session.
-
-Bun is a development tool only: it builds the page and runs its tests
-(`bun run build:view`, `bun run check`, tested on 1.5.0). `bun run build:cli`
-installs the programs from your source with `cargo`.
-
-About 960 Rust tests, 170 for the page, scripts and binaries, and about 1,900
-recorded answers the programs must keep giving. Typecheck and clippy clean.
-
----
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+How the code fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -462,14 +239,18 @@ MIT. See [LICENSE](LICENSE).
 
 | Document | What it covers |
 |---|---|
-| [Usage 日本語](docs/ja/usage.md) · [EN](docs/en/usage.md) | Every screen, every operation, troubleshooting |
-| [Upgrading 日本語](docs/ja/upgrade.md) | Manual migration from pre-0.3.0, then `PierrotKnowledge2 Update` |
-| [Platforms 日本語](docs/ja/platforms.md) | macOS / Linux notes, and what is **not** verified |
-| [Workflows 日本語](docs/ja/workflows.md) · [EN](docs/en/workflows.md) | Practical recipes end to end |
-| [SkillSpace 日本語](docs/ja/skillspace.md) · [EN](docs/en/skillspace.md) | Skills, loops, connecting agents |
-| [okf CLI](docs/ja/cli.md) | Command line, exit codes, RMUX |
-| [OKF v0.2 日本語](docs/ja/okf.md) · [EN](docs/en/okf.md) | The format, field by field |
-| [LLM Wiki 日本語](docs/ja/llm-wiki.md) · [EN](docs/en/llm-wiki.md) | The pattern, and where this departs from it |
-| [Benchmark](docs/BENCHMARK.md) | Method and raw data |
+| Usage [日本語](docs/ja/usage.md) · [EN](docs/en/usage.md) | Every screen and operation, troubleshooting |
+| Workflows [日本語](docs/ja/workflows.md) · [EN](docs/en/workflows.md) | Practical recipes end to end |
+| SkillSpace [日本語](docs/ja/skillspace.md) · [EN](docs/en/skillspace.md) | Skills, loops, connecting agents |
+| Commands [日本語](docs/ja/cli.md) | Command line, exit codes, RMUX |
+| Platforms [日本語](docs/ja/platforms.md) | Linux and macOS notes, and what is not verified |
+| Upgrading [日本語](docs/ja/upgrade.md) | From before 0.3.0 |
+| OKF v0.2 [日本語](docs/ja/okf.md) · [EN](docs/en/okf.md) | The file format, field by field |
+| LLM Wiki [日本語](docs/ja/llm-wiki.md) · [EN](docs/en/llm-wiki.md) | The pattern this follows, and where it departs |
 | [Conformance](docs/CONFORMANCE.md) | OKF audit, clause by clause |
-| [Architecture](docs/ARCHITECTURE.md) | How the code fits together |
+| [Benchmark](docs/BENCHMARK.md) | Method and raw data |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+
+## License
+
+MIT. See [LICENSE](LICENSE).

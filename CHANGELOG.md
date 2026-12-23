@@ -29,6 +29,12 @@ Rust programs only.
   the conformance report and search until the bundle was reopened, so the
   count was too high.
 
+### macOS
+
+- **macOS is best effort from here on.** A release no longer waits for its
+  macOS programs. When they are missing, install `cargo` and run
+  `bash SETUP.command` from the zip.
+
 ### Tests
 
 - About 1,900 answers (MCP tools, commands, the page's requests) were recorded

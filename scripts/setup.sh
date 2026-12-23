@@ -178,7 +178,7 @@ fi
 step "Installing the executables"
 # Agents spawn the headless server by path.
 if ! { install_native okf cli && install_native okf-mcp headless; }; then
-  echo "実行ファイルを用意できませんでした。ネットワークを確認して、もう一度実行してください。" >&2
+  echo "実行ファイルを用意できませんでした。ネットワークを確認するか、Rust (cargo) を入れて、もう一度実行してください。" >&2
   echo "  直接ダウンロード: https://github.com/yuimaruofbook/PierrotKnowledge2/releases" >&2
   exit 1
 fi
