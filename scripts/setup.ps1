@@ -3,9 +3,9 @@
   One-touch setup for PierrotKnowledge2 on Windows.
 
 .DESCRIPTION
-  Installs Bun if missing, installs dependencies, generates the icon, builds the
-  interface, creates a starter knowledge bundle, and puts a shortcut on the
-  Desktop.
+  Installs the two executables (built with cargo when a Rust toolchain is here,
+  otherwise downloaded from this version's release and verified), creates a
+  starter knowledge bundle, and puts a shortcut on the Desktop.
 
   The interface is served on 127.0.0.1 and opened in the browser you already
   use. There is no packaged window any more: it measured 633 MB resident
@@ -28,13 +28,17 @@
   Skip creating the Desktop shortcut.
 
 .PARAMETER Headless
-  Build only the headless MCP server and skip the interface entirely.
+  Set up for agents only, with no Desktop shortcut to an interface.
 
   Headless is the mode to run when an agent is the only user: the same
   Workspace, without a page. The Rust build settles around 9 MB (15 MB on
   1,500 notes), against about 60 MB with the interface open in a tab.
 
   Implies -NoShortcut. Combine with -Connect to register it with your agents.
+
+.PARAMETER BinariesOnly
+  Install the executables into build\ and stop. What the launcher runs when
+  they are missing, and what `bun run build:cli` runs.
 
 .PARAMETER Connect
   Register this bundle's MCP server with every agent runtime found on PATH:
@@ -61,6 +65,7 @@ param(
     [switch] $NoShortcut,
     [switch] $Connect,
     [switch] $Headless,
+    [switch] $BinariesOnly,
     <#
       Anything PowerShell could not bind.
 
@@ -131,7 +136,7 @@ $AppName = 'PierrotKnowledge2'
 Write-Host ''
 Write-Host '  PierrotKnowledge2 — セットアップ' -ForegroundColor White
 Write-Host '  ========================================' -ForegroundColor DarkGray
-Write-Host '  Bun / 依存関係 / アイコン / ビルド / バンドル / デスクトップアイコン' -ForegroundColor DarkGray
+Write-Host '  実行ファイル / バンドル / デスクトップアイコン' -ForegroundColor DarkGray
 Write-Host '  何度実行しても安全です（既存ファイルは上書きしません）' -ForegroundColor DarkGray
 
 <#
@@ -161,14 +166,13 @@ function Assert-LastExit {
     throw "$What に失敗しました (終了コード $LASTEXITCODE)"
 }
 
-# --- Rust build: what lets this install run without Bun --------------------
+# --- the executables ---------------------------------------------------------
 
 <#
   The release carries the built interface and icon; the two executables come
   from cargo when a Rust toolchain is here, or else from this version's GitHub
   release, used only if they match the digest GitHub computed and start on
-  this machine. Any failure falls back to the Bun path below, so setup never
-  needs more than it did before. OKF_BUILD=bun forces that path.
+  this machine.
 #>
 function Install-NativeBinary {
     param([Parameter(Mandatory)] [string] $Bin, [Parameter(Mandatory)] [string] $Dir)
@@ -177,14 +181,18 @@ function Install-NativeBinary {
     $staged = Join-Path $ProjectRoot "build\$Dir\$Bin.download.exe"
     $cargoToml = Join-Path $ProjectRoot 'rust\Cargo.toml'
     $savedPreference = $ErrorActionPreference
+    $built = $false
     try {
         New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
-        if ((Get-Command cargo -ErrorAction SilentlyContinue) -and (Test-Path $cargoToml)) {
+        if ($UseCargo) {
             # cargo reports progress on stderr, which 5.1 turns into an error under 'Stop'.
             $ErrorActionPreference = 'Continue'
             & cargo build --release --manifest-path $cargoToml --bin $Bin | Out-Host
+            $built = $LASTEXITCODE -eq 0
             $ErrorActionPreference = $savedPreference
-            if ($LASTEXITCODE -ne 0) { throw 'cargo build に失敗しました' }
+            if (-not $built) { Write-Warn 'cargo でビルドできませんでした。公開版をダウンロードします' }
+        }
+        if ($built) {
             Copy-Item (Join-Path $ProjectRoot "rust\target\release\$Bin.exe") $staged -Force
         } else {
             $version = (Get-Content (Join-Path $ProjectRoot 'package.json') -Raw | ConvertFrom-Json).version
@@ -233,76 +241,49 @@ function Install-NativeBinary {
     } catch {
         $ErrorActionPreference = $savedPreference
         Remove-Item $staged -Force -ErrorAction SilentlyContinue
-        Write-Note "Rust 版の $Bin は使えません（$($_.Exception.Message)）"
+        Write-Warn "$Bin を用意できませんでした（$($_.Exception.Message)）"
         return $null
     }
 }
 
-$Okf = $null
-$Native = $false
-if ($env:OKF_BUILD -ne 'bun') {
-    Write-Step 'Installing the Rust build (no Bun needed)'
-    $viewReady = Test-Path (Join-Path $ProjectRoot 'src\mainview\dist\index.html')
-    if ($Headless -or $viewReady) {
-        $Okf = Install-NativeBinary -Bin 'okf' -Dir 'cli'
-        # Agents spawn the headless server by path; without it their configs
-        # would name `bun run`, which a Bun-free machine cannot start.
-        $Mcp = if ($Okf) { Install-NativeBinary -Bin 'okf-mcp' -Dir 'headless' }
-        $Native = [bool] ($Okf -and $Mcp)
+$viewIndex = Join-Path $ProjectRoot 'src\mainview\dist\index.html'
+$UseCargo = [bool] ((Get-Command cargo -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $ProjectRoot 'rust\Cargo.toml')))
+if ($UseCargo -and -not (Test-Path $viewIndex)) {
+    # A git checkout: the page is compiled into the executable, so it has to
+    # exist first. Without Bun to build it, take the release's executable.
+    if (Get-Command bun -ErrorAction SilentlyContinue) {
+        Write-Step 'Building the interface'
+        $savedPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        Push-Location $ProjectRoot
+        try {
+            & bun install | Out-Host
+            if ($LASTEXITCODE -eq 0) { & bun run build:view | Out-Host }
+        } finally {
+            Pop-Location
+            $ErrorActionPreference = $savedPreference
+        }
+        Assert-LastExit -What '画面のビルド' -Retry 'bun install; bun run build:view'
     } else {
-        Write-Note '画面のビルドが同梱されていないため、Bun で組み立てます'
+        $UseCargo = $false
     }
-    if ($Native) { Write-Ok "Rust: $Okf" }
 }
 
-# --- Bun -------------------------------------------------------------------
-
-if (-not $Native) {
-
-function Get-BunPath {
-    $command = Get-Command bun -ErrorAction SilentlyContinue
-    if ($command) { return $command.Source }
-
-    # A fresh install lands here but is not on PATH until the shell restarts.
-    $fallback = Join-Path $env:USERPROFILE '.bun\bin\bun.exe'
-    if (Test-Path $fallback) { return $fallback }
-
-    return $null
+Write-Step 'Installing the executables'
+$Okf = Install-NativeBinary -Bin 'okf' -Dir 'cli'
+# Agents spawn the headless server by path.
+$Mcp = if ($Okf) { Install-NativeBinary -Bin 'okf-mcp' -Dir 'headless' }
+if (-not $Mcp) {
+    Write-Host ''
+    Write-Host '  実行ファイルを用意できませんでした。次を確認して、もう一度実行してください:' -ForegroundColor Yellow
+    Write-Host '    - ネットワークに接続されているか'
+    Write-Host '    - ウイルス対策ソフトが build フォルダへの書き込みを止めていないか'
+    Write-Host '    - 直接ダウンロード: https://github.com/yuimaruofbook/PierrotKnowledge2/releases'
+    Write-Host ''
+    exit 1
 }
-
-Write-Step 'Checking for Bun'
-$Bun = Get-BunPath
-
-if (-not $Bun) {
-    Write-Note 'Bun not found — installing from bun.sh'
-    # Windows PowerShell 5.1 on older Windows 10 builds still offers TLS 1.0
-    # by default, which bun.sh refuses: "Could not create SSL/TLS secure channel".
-    try {
-        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    } catch { }
-
-    # The installer runs in this session and calls native tools of its own;
-    # under 'Stop', Windows PowerShell 5.1 would end setup at their first
-    # stderr line. Success is judged by finding bun.exe afterwards instead.
-    $savedPreference = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    try {
-        # Official installer. Requires network access.
-        Invoke-RestMethod https://bun.sh/install.ps1 | Invoke-Expression
-    } catch {
-        throw "Failed to install Bun automatically: $($_.Exception.Message)`nInstall it manually from https://bun.sh and re-run this script."
-    } finally {
-        $ErrorActionPreference = $savedPreference
-    }
-
-    $env:Path = "$env:USERPROFILE\.bun\bin;$env:Path"
-    $Bun = Get-BunPath
-    if (-not $Bun) { throw 'Bun installed but could not be located. Open a new terminal and re-run.' }
-}
-
-Write-Ok "Bun: $Bun ($(& $Bun --version))"
-
-} # -not $Native
+Write-Ok $Okf
+if ($BinariesOnly) { exit 0 }
 
 # --- what the shortcut will start --------------------------------------------
 
@@ -328,69 +309,7 @@ function Get-LaunchMode {
     return 'web'
 }
 
-# --- dependencies ----------------------------------------------------------
-
 $LaunchMode = Get-LaunchMode -Headless:$Headless
-
-# The Rust build needs none of this: the release ships the page and the icon.
-if (-not $Native) {
-Write-Step 'Installing dependencies'
-Push-Location $ProjectRoot
-try {
-    & $Bun install
-    Assert-LastExit -What '依存関係のインストール' -Retry 'bun install' -Hints @(
-        'ネットワークに接続されているか',
-        'ウイルス対策ソフトが node_modules への書き込みを止めていないか'
-    )
-    Write-Ok 'Dependencies installed'
-
-    # --- icon --------------------------------------------------------------
-
-    Write-Step 'Generating application icon'
-    & $Bun run scripts/make-icon.ts
-    Assert-LastExit -What 'アイコンの生成' -Retry 'bun run icon'
-    Write-Ok 'assets/icon.ico'
-
-    # --- build -------------------------------------------------------------
-
-    if ($Headless) {
-        Write-Step 'Building the headless MCP server only (-Headless)'
-        & $Bun run build:headless
-        Assert-LastExit -What 'ヘッドレス版のビルド' -Retry 'bun run build:headless'
-    } else {
-        # The view and nothing else: no runtime to package, no WebView to
-        # embed. Seconds rather than the minutes packaging used to take.
-        Write-Step 'Building the interface'
-        & $Bun run build:view
-        Assert-LastExit -What '画面のビルド' -Retry 'bun run build:view'
-        Write-Ok 'Interface ready (127.0.0.1, opens in your browser)'
-
-        <#
-          -Connect means agents are about to be registered, and agents run the
-          headless server — not the interface. Without this binary the entry
-          written into their config falls back to `bun run …/standalone.ts`,
-          which works only where the agent host's own environment has Bun on
-          PATH. A GUI-launched host often does not.
-
-          Not built unconditionally: it is 94 MB, and someone who never
-          connects an agent has no use for it.
-        #>
-        if ($Connect) {
-            Write-Step 'Building the headless MCP server (agents run this, not the interface)'
-            & $Bun run build:headless
-            if ($LASTEXITCODE -ne 0) {
-                # Never fatal: a stale binary still serves, and the connection
-                # entries below are written either way.
-                Write-Warn 'ヘッドレス版をビルドできませんでした。エージェント設定は bun 経由の起動にフォールバックします。'
-            } else {
-                Write-Ok 'build\headless\okf-mcp.exe'
-            }
-        }
-    }
-} finally {
-    Pop-Location
-}
-} # -not $Native
 
 # --- starter bundle --------------------------------------------------------
 
@@ -628,19 +547,9 @@ Write-Ok "Bundle location: $BundlePath"
 
 Push-Location $ProjectRoot
 try {
-    if ($Native) {
-        & $Okf init-bundle $BundlePath
-        Assert-LastExit -What 'バンドルの初期化' -Retry "& `"$Okf`" init-bundle `"$BundlePath`"" `
-            -Hints @('別の場所に作るなら:  .\SETUP.bat -BundlePath "C:\okf-wiki"')
-    } else {
-    & $Bun run scripts/init-bundle.ts $BundlePath
-    Assert-LastExit -What 'バンドルの初期化' `
-        -Retry "bun run scripts/init-bundle.ts `"$BundlePath`"" `
-        -Hints @(
-            'node_modules が壊れている場合は bun install を実行し直してください',
-            '別の場所に作るなら:  .\SETUP.bat -BundlePath "C:\okf-wiki"'
-        )
-    }
+    & $Okf init-bundle $BundlePath
+    Assert-LastExit -What 'バンドルの初期化' -Retry "& `"$Okf`" init-bundle `"$BundlePath`"" `
+        -Hints @('別の場所に作るなら:  .\SETUP.bat -BundlePath "C:\okf-wiki"')
 } finally {
     Pop-Location
 }
@@ -697,27 +606,20 @@ if (-not $NoShortcut) {
   Asked for rather than written here.
 
   This file is what someone pastes into a tool this app has no target for, so
-  it must name the same server the one-press connection writes. Hand-built here
-  it did not: it hard-coded `bun run …/standalone.ts` and went on recommending
-  that long after the compiled headless binary became the right answer. The CLI
-  derives it from `serverSpecFor`, which is the one place that decides.
+  it must name the same server the one-press connection writes. The CLI
+  derives both from `server_spec_for`, which is the one place that decides.
 #>
 $mcpPath = Join-Path $ProjectRoot 'mcp-config.json'
 <#
   Windows PowerShell 5.1 turns any stderr line from a native command into a
   NativeCommandError, and under 'Stop' that ends the script even with 2>$null.
-  mcp-config writes guidance to stderr whenever the headless binary is not
-  built — which is every fresh ZIP install — so relax it for this one call.
+  mcp-config writes its guidance to stderr, so relax it for this one call.
 #>
 $savedPreference = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
 Push-Location $ProjectRoot
 try {
-    $mcpConfig = if ($Native) {
-        & $Okf mcp-config --bundle "$BundlePath" 2>$null
-    } else {
-        & $Bun run src/bun/cli/main.ts mcp-config --bundle "$BundlePath" 2>$null
-    }
+    $mcpConfig = & $Okf mcp-config --bundle "$BundlePath" 2>$null
 } finally {
     Pop-Location
     $ErrorActionPreference = $savedPreference
@@ -764,20 +666,16 @@ if ($Connect) {
 
     foreach ($runtime in $connectable) {
         try {
-            # The merge logic lives in TypeScript and is unit-tested there;
+            # The merge logic lives in the okf command and is unit-tested there;
             # duplicating it in PowerShell would mean two implementations of
             # "do not destroy the user's config" and only one of them tested.
             Push-Location $ProjectRoot
             # 'Continue' for the same reason as mcp-config above: under 'Stop'
-            # a stderr line from bun aborted a connection that had succeeded.
+            # a stderr line aborted a connection that had succeeded.
             $savedPreference = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'
             try {
-                $lines = if ($Native) {
-                    & $Okf connect-agent $runtime.Id $BundlePath 2>&1
-                } else {
-                    & $Bun run scripts/connect-agent.ts $runtime.Id $BundlePath 2>&1
-                }
+                $lines = & $Okf connect-agent $runtime.Id $BundlePath 2>&1
                 $output = ($lines | ForEach-Object { "$_" }) -join ' '
                 $ok = ($LASTEXITCODE -eq 0)
             } finally {
@@ -807,7 +705,7 @@ $modeLabel = switch ($LaunchMode) {
 }
 Write-Host "  Mode      : $modeLabel" -ForegroundColor White
 Write-Host "  MCP config: $mcpPath" -ForegroundColor White
-Write-Host "  SkillSpace: $(Join-Path $BundlePath 'skills')" -ForegroundColor White
+Write-Host "  SkillSpace: $(Join-Path $BundlePath 'wiki\skills')" -ForegroundColor White
 if ($Headless) {
     $hl = Join-Path $ProjectRoot 'build\headless\okf-mcp.exe'
     Write-Host "  Headless  : $hl" -ForegroundColor White

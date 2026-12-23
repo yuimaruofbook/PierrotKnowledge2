@@ -1,5 +1,4 @@
-//! Picking the right skill for a request, locally and for free
-//! (`src/shared/okf/skill-rank.ts`).
+//! Picking the right skill for a request, locally and for free.
 //!
 //! Descriptions are the one thing always in context, so their cost grows with
 //! every skill added. Ranking here first means the agent sees a handful of

@@ -1,5 +1,4 @@
-//! Move a bundle written with the old layout into the corrected one
-//! (`src/bun/okf/migrate.ts`).
+//! Move a bundle written with the old layout into the corrected one.
 //!
 //! An earlier version put `AGENTS.md`, `skills/` and `loops/` at the bundle
 //! root, as siblings of `raw/`, `wiki/` and `.rag/`. That turned the LLM Wiki

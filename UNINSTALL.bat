@@ -60,26 +60,8 @@ shift
 goto parse
 
 :run
-rem The source with Bun rather than the launcher: the launcher prefers
-rem build\cli\okf.exe, which may be the Rust port or an older build that does
-rem not know --confirm and would only print the plan. A fresh Bun install is
-rem not on PATH until a new login, so look where its installer puts it too.
-set "BUN=bun"
-where bun >nul 2>&1
-if not errorlevel 1 goto run_source
-set "BUN=%USERPROFILE%\.bun\bin\bun.exe"
-if exist "%BUN%" goto run_source
-rem Without Bun the compiled CLI is left; the Rust build asks as Bun does, and
-rem an older build without --confirm only prints the plan, deleting nothing.
 call "%~dp0PierrotKnowledge2.bat" Uninstall%MODE%%ARGS%
 set "EXITCODE=%ERRORLEVEL%"
-goto done
-
-:run_source
-"%BUN%" run src/bun/cli/main.ts uninstall%MODE%%ARGS%
-set "EXITCODE=%ERRORLEVEL%"
-
-:done
 
 if not "%EXITCODE%"=="0" (
     echo.

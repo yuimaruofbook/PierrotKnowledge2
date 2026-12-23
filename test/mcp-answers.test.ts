@@ -1,31 +1,28 @@
 /**
- * The Rust headless server answers exactly as the TypeScript one does.
+ * What the headless server answers, held to recorded answers.
  *
- * Agents only ever see the MCP surface, so that is what is compared: the same
- * script of calls goes to both servers over stdio, each against its own copy
- * of the same bundle, and every response must match once the parts that differ
- * by nature — the temp folder's path, clocks — are masked.
+ * Agents only ever see the MCP surface, so that is what is recorded: a script
+ * of more than 800 calls goes to the server over stdio, against a fresh bundle,
+ * and every response must match `__snapshots__` once the parts that differ by
+ * nature (the temp folder, clocks, the app version) are masked. The answers
+ * were first recorded from the TypeScript server this one replaced.
  *
- * Skipped when the Rust binary has not been built (`cargo build --release
- * --manifest-path rust/Cargo.toml`), or point `OKF_RUST_MCP` at one. A release
- * build only: a debug one overflows its stack on the 50,000-deep inputs.
+ * A deliberate change of behaviour is re-recorded with
+ * `bun test test/mcp-answers.test.ts --update-snapshots`, and the diff of the
+ * snapshot file is then the thing to review.
+ *
+ * Skipped when the binary has not been built (`cargo build --release
+ * --manifest-path rust/Cargo.toml`), or point `OKF_MCP` at one. A release build
+ * only: a debug one overflows its stack on the 50,000-deep inputs.
  */
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync } from "fs";
 import { mkdtemp, readFile, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
-import { join, resolve } from "path";
-import { activityRelPath } from "../src/shared/okf";
-import { scaffoldBundle } from "../src/bun/okf/scaffold";
-import { removeTempDir } from "./helpers";
+import { join } from "path";
+import { MCP_BINARY, answersReady, brief, initBundle, removeTempDir } from "./helpers";
 
-const RUST_BINARY =
-  process.env.OKF_RUST_MCP ??
-  resolve("rust", "target", "release", process.platform === "win32" ? "okf-mcp.exe" : "okf-mcp");
-const TS_SERVER = resolve("src", "bun", "mcp", "standalone.ts");
-
-/** The calls both servers receive, in order. Writes come before the reads that would see them. */
+/** The calls the server receives, in order. Writes come before the reads that would see them. */
 const SCRIPT: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
   ["bundle_info", {}],
   ["read_map", {}],
@@ -538,7 +535,7 @@ function newFeatureScript(): ReadonlyArray<readonly [string, Record<string, unkn
   add("summarize_activity", { save: true, actor: "nobody" });
   add("summarize_activity", { save: true, since: "2999-01-01" });
   add("summarize_activity", { save: true, actor: "process:codex", since: day, until: day });
-  add("read_file", { path: `wiki/${activityRelPath(day, day, "process:codex")}` });
+  add("read_file", { path: `wiki/activity/${day}_${day}_process-codex-f256b097.md` });
   add("summarize_activity", { save: true, actor: "process:codex", since: day, until: day });
   add("summarize_activity", { save: true, since: "2020-01-01", until: "2999-12-31" });
   add("read_file", { path: "wiki/activity/2020-01-01_2999-12-31.md" });
@@ -554,8 +551,9 @@ function newFeatureScript(): ReadonlyArray<readonly [string, Record<string, unkn
   add("summarize_activity", { save: true, actor: "process-codex", by: " process:other ", since: day, until: day });
   add("summarize_activity", { save: true, actor: "process:codex", by: "  ", since: day, until: day });
   add("summarize_activity", { save: true, actor: "process:codex", by: 5, since: day, until: day });
-  for (const actor of ["田中", "鈴木", "process-codex", "process:codex"]) {
-    add("read_file", { path: `wiki/${activityRelPath(day, day, actor)}` });
+  // The names the four saves above get: 田中, 鈴木, process-codex, process:codex.
+  for (const slug of ["d6109b19", "b005fa76", "process-codex", "process-codex-f256b097"]) {
+    add("read_file", { path: `wiki/activity/${day}_${day}_${slug}.md` });
   }
   add("list_files", { path: "wiki/activity" });
   add("audit_changes", { actor: "process:parity" });
@@ -1830,7 +1828,7 @@ function withBundle<T>(value: T, bundle: string): T {
 
 async function makeBundle(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "okf-parity-"));
-  await scaffoldBundle(root);
+  initBundle(root);
   await writeFile(
     join(root, "wiki", "alpha.md"),
     "---\ntype: Concept\ntitle: Alpha\ndescription: 最初の概念\ntags: [parity]\n---\n\n# Alpha\n\n日本語の検索ができる知識。\n\n## 詳細\n\nalpha の詳しい説明。\n",
@@ -1881,7 +1879,10 @@ class StdioClient {
     const id = this.nextId++;
     this.proc.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
     await this.proc.stdin.flush();
-    return JSON.parse(await this.next());
+    // Without the id, which only counts the calls before this one.
+    const { id: answered, ...answer } = JSON.parse(await this.next()) as Record<string, unknown>;
+    if (answered !== id) throw new Error(`answer ${String(answered)} to request ${id}`);
+    return answer;
   }
 
   /** Send a line as is and read one response. */
@@ -1922,11 +1923,16 @@ function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** Mask what differs between two honest runs: where the bundle is, and when. */
+/** Today, local or UTC, wherever it appears: log rows and file names are dated. */
+const maskToday = (text: string): string => text.replaceAll(today(), "<TODAY>").replaceAll(todayUtc(), "<TODAY>");
+
+/** Mask what differs between two honest runs: where the bundle is, when, and which release. */
 function normalize(value: unknown, bundle: string): string {
   const forward = bundle.replace(/\\/g, "/");
   const escapedBack = JSON.stringify(bundle).slice(1, -1);
-  return JSON.stringify(value, null, 2)
+  const masked = JSON.stringify(value, null, 2)
+    // Twice escaped where a tool answers with JSON of its own.
+    .split(JSON.stringify(escapedBack).slice(1, -1)).join("<BUNDLE>")
     .split(escapedBack).join("<BUNDLE>")
     .split(forward).join("<BUNDLE>")
     .replace(/okf-parity-[A-Za-z0-9]+/g, "<TMP>")
@@ -1939,68 +1945,55 @@ function normalize(value: unknown, bundle: string): string {
     // always "now", so a seconds-resolution stamp on today's date is masked too.
     .replace(new RegExp(`(?:${todayUtc()}|${today()}) \\d{2}:\\d{2}:\\d{2}`, "g"), "<TIME>")
     .replace(/("\w*(?:mtime|Mtime|At|Ms|ms|elapsed|duration)\w*":\s*)\d+(\.\d+)?/g, "$1<N>")
-    .replace(/(\\"\w*(?:mtime|Mtime|At|Ms|ms|elapsed|duration)\w*\\":\s*)\d+(\.\d+)?/g, "$1<N>");
+    .replace(/(\\"\w*(?:mtime|Mtime|At|Ms|ms|elapsed|duration)\w*\\":\s*)\d+(\.\d+)?/g, "$1<N>")
+    .replace(/("serverInfo": \{[^}]*"version": ")[^"]+/, "$1<VERSION>");
+  return maskToday(masked);
 }
 
-const ready = existsSync(RUST_BINARY);
-if (!ready) console.log(`  (Rust MCP binary not built at ${RUST_BINARY} — parity test skipped)`);
+const ready = answersReady("server test");
 
-describe.skipIf(!ready)("Rust headless server parity", () => {
-  let tsBundle: string;
-  let rustBundle: string;
-  let ts: StdioClient;
-  let rust: StdioClient;
+describe.skipIf(!ready)("headless server answers", () => {
+  let bundle: string;
+  let server: StdioClient;
+  const callTool = (name: string, args: Record<string, unknown>) =>
+    server.request("tools/call", { name, arguments: args });
 
   beforeAll(async () => {
-    tsBundle = await makeBundle();
-    rustBundle = await makeBundle();
-    ts = spawnServer([process.execPath, "run", TS_SERVER], tsBundle);
-    rust = spawnServer([RUST_BINARY], rustBundle);
-    const init = {
+    bundle = await makeBundle();
+    server = spawnServer([MCP_BINARY], bundle);
+    await server.request("initialize", {
       protocolVersion: "2025-06-18",
       capabilities: {},
-      clientInfo: { name: "parity", version: "0" },
-    };
-    await ts.request("initialize", init);
-    await rust.request("initialize", init);
-    ts.notify("notifications/initialized");
-    rust.notify("notifications/initialized");
+      clientInfo: { name: "answers", version: "0" },
+    });
+    server.notify("notifications/initialized");
   });
 
   afterAll(async () => {
-    await ts?.close();
-    await rust?.close();
-    await removeTempDir(tsBundle);
-    await removeTempDir(rustBundle);
+    await server?.close();
+    await removeTempDir(bundle);
   });
 
-  test("initialize negotiates the same protocol for every version a client may ask", async () => {
+  test("initialize negotiates a protocol for every version a client may ask", async () => {
     for (const protocolVersion of ["2024-11-05", "2025-03-26", "2025-06-18", "1999-01-01"]) {
       const params = { protocolVersion, capabilities: {}, clientInfo: { name: "p", version: "0" } };
-      expect(normalize(await rust.request("initialize", params), rustBundle)).toBe(
-        normalize(await ts.request("initialize", params), tsBundle)
-      );
+      expect(normalize(await server.request("initialize", params), bundle)).toMatchSnapshot();
     }
   });
 
-  test("tools/list is identical", async () => {
-    expect(normalize(await rust.request("tools/list", {}), rustBundle)).toBe(
-      normalize(await ts.request("tools/list", {}), tsBundle)
-    );
+  test("tools/list", async () => {
+    expect(brief(normalize(await server.request("tools/list", {}), bundle))).toMatchSnapshot();
   });
 
-  test("unknown methods fail the same way", async () => {
-    expect(normalize(await rust.request("nope/nope", {}), rustBundle)).toBe(
-      normalize(await ts.request("nope/nope", {}), tsBundle)
-    );
+  test("unknown methods", async () => {
+    expect(normalize(await server.request("nope/nope", {}), bundle)).toMatchSnapshot();
   });
 
-  test("every scripted tool call answers identically", async () => {
+  test("every scripted tool call", async () => {
     let calls = 0;
-    // A segment whose calls mostly answer "no bundle open" proves nothing: both
-    // sides agree for the wrong reason. SCRIPT_MORE ends on a deliberate failed
-    // open_bundle followed by a few calls that must see that state; no other
-    // segment may answer it at all.
+    // A segment whose calls mostly answer "no bundle open" proves nothing.
+    // SCRIPT_MORE ends on a deliberate failed open_bundle followed by a few
+    // calls that must see that state; no other segment may answer it at all.
     const segments: Array<[string, ReadonlyArray<readonly [string, Record<string, unknown>]>, number]> = [
       ["SCRIPT", SCRIPT, 0],
       ["SCRIPT_MORE", SCRIPT_MORE, 8],
@@ -2008,57 +2001,27 @@ describe.skipIf(!ready)("Rust headless server parity", () => {
       ["basesScript", basesScript(), 0],
       ["canvasScript", canvasScript(), 0],
     ];
-    const noBundle = new Map<string, number>();
-    for (const [segment, script] of segments) {
+    for (const [segment, script, allowed] of segments) {
+      let noBundle = 0;
       for (const [name, args] of script) {
-        const expected = normalize(
-          await ts.request("tools/call", { name, arguments: withBundle(args, tsBundle) }),
-          tsBundle
-        );
-        const actual = normalize(
-          await rust.request("tools/call", { name, arguments: withBundle(args, rustBundle) }),
-          rustBundle
-        );
-        expect(`${name} ${JSON.stringify(args)}\n${actual}`).toBe(
-          `${name} ${JSON.stringify(args)}\n${expected}`
-        );
+        const answer = normalize(await callTool(name, withBundle(args, bundle)), bundle);
+        expect(`${brief(maskToday(`${name} ${JSON.stringify(args)}`), 300)}\n${brief(answer)}`).toMatchSnapshot();
         calls += 1;
-        if (/バンドルが開かれていません|No bundle is open/.test(expected)) {
-          noBundle.set(segment, (noBundle.get(segment) ?? 0) + 1);
-        }
-        // The TS watcher indexes a loop file as a concept whenever it happens to
-        // see one change (its refresh forgets that loops/ is not knowledge), and
-        // whether it does depends on the platform's rename events. The Rust
-        // server leaves loops/ out, as the layer contract says. Wait out the
-        // debounce, then reload both from disk so that quirk cannot decide what
-        // the next call sees.
-        if (/^loop_(define|start|note|end)$/.test(name)) {
-          await Bun.sleep(400);
-          await ts.request("tools/call", { name: "rebuild_rag", arguments: {} });
-          await rust.request("tools/call", { name: "rebuild_rag", arguments: {} });
-        }
+        if (/バンドルが開かれていません|No bundle is open/.test(answer)) noBundle += 1;
+        if (/^loop_(define|start|note|end)$/.test(name)) await callTool("rebuild_rag", {});
       }
-    }
-    for (const [segment, , allowed] of segments) {
-      expect({ segment, noBundle: noBundle.get(segment) ?? 0 }).toEqual({
-        segment,
-        noBundle: Math.min(noBundle.get(segment) ?? 0, allowed),
-      });
+      expect(noBundle, segment).toBeLessThanOrEqual(allowed);
     }
     expect(calls).toBeGreaterThan(800);
   }, 300_000);
 
   test("a bundle made before knowhow/ and activity/ existed gets them on the first write", async () => {
-    // Fresh bundles with the folders removed *before* the servers open them:
-    // taking a folder away under a running watcher races with its handles on
-    // Windows, which is a property of the test, not of the write under test.
-    const fresh = [await makeBundle(), await makeBundle()] as const;
+    // The folders are removed *before* the server opens the bundle: taking one
+    // away under a running watcher races with its handles on Windows.
+    const fresh = await makeBundle();
     try {
-      for (const bundle of fresh) {
-        for (const dir of ["knowhow", "activity"]) await rm(join(bundle, "wiki", dir), { recursive: true });
-      }
-      await ts.request("tools/call", { name: "open_bundle", arguments: { path: fresh[0] } });
-      await rust.request("tools/call", { name: "open_bundle", arguments: { path: fresh[1] } });
+      for (const dir of ["knowhow", "activity"]) await rm(join(fresh, "wiki", dir), { recursive: true });
+      await callTool("open_bundle", { path: fresh });
 
       const calls: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
         ["knowhow_add", { title: "First lesson", body: "after the folders were removed", actor: "process:parity" }],
@@ -2070,22 +2033,17 @@ describe.skipIf(!ready)("Rust headless server parity", () => {
         ["check_conformance", {}],
       ];
       for (const [name, args] of calls) {
-        const expected = normalize(await ts.request("tools/call", { name, arguments: args }), fresh[0]);
-        const actual = normalize(await rust.request("tools/call", { name, arguments: args }), fresh[1]);
-        expect(`${name}\n${actual}`).toBe(`${name}\n${expected}`);
+        expect(`${name}\n${normalize(await callTool(name, args), fresh)}`).toMatchSnapshot();
       }
-      for (const bundle of fresh) {
-        expect(await readFile(join(bundle, "wiki", "knowhow", "index.md"), "utf8")).toBe("# Know-how\n");
-        expect(await readFile(join(bundle, "wiki", "activity", "index.md"), "utf8")).toBe("# Activity\n");
-      }
+      expect(await readFile(join(fresh, "wiki", "knowhow", "index.md"), "utf8")).toBe("# Know-how\n");
+      expect(await readFile(join(fresh, "wiki", "activity", "index.md"), "utf8")).toBe("# Activity\n");
     } finally {
-      await ts.request("tools/call", { name: "open_bundle", arguments: { path: tsBundle } });
-      await rust.request("tools/call", { name: "open_bundle", arguments: { path: rustBundle } });
-      for (const bundle of fresh) await removeTempDir(bundle);
+      await callTool("open_bundle", { path: bundle });
+      await removeTempDir(fresh);
     }
   }, 30_000);
 
-  test("malformed and unusual JSON-RPC messages are handled the same", async () => {
+  test("malformed and unusual JSON-RPC messages", async () => {
     const lines = [
       "not json",
       '{"jsonrpc":"2.0","id":7}',
@@ -2103,7 +2061,7 @@ describe.skipIf(!ready)("Rust headless server parity", () => {
       '  {"jsonrpc":"2.0","id":15,"method":"tools/list"}  ',
     ];
     for (const line of lines) {
-      expect(normalize(await rust.raw(line), rustBundle)).toBe(normalize(await ts.raw(line), tsBundle));
+      expect(`${line}\n${brief(normalize(await server.raw(line), bundle))}`).toMatchSnapshot();
     }
 
     // These draw no response at all; the ping that follows proves nothing extra was written.
@@ -2116,45 +2074,30 @@ describe.skipIf(!ready)("Rust headless server parity", () => {
       "",
       '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"bundle_info"}}',
     ]) {
-      rust.notifyRaw(silent);
-      ts.notifyRaw(silent);
+      server.notifyRaw(silent);
       const ping = '{"jsonrpc":"2.0","id":"after","method":"ping"}';
-      expect(normalize(await rust.raw(ping), rustBundle)).toBe(normalize(await ts.raw(ping), tsBundle));
+      expect(await server.raw(ping)).toEqual({ jsonrpc: "2.0", id: "after", result: {} });
     }
   });
 
   test("edits made outside the server are picked up by the watcher", async () => {
-    await ts.request("tools/call", { name: "open_bundle", arguments: { path: tsBundle } });
-    await rust.request("tools/call", { name: "open_bundle", arguments: { path: rustBundle } });
-    const seen = async (query: string) => [
-      normalize(await ts.request("tools/call", { name: "search", arguments: { query } }), tsBundle),
-      normalize(await rust.request("tools/call", { name: "search", arguments: { query } }), rustBundle),
-    ];
+    await callTool("open_bundle", { path: bundle });
+    const path = join(bundle, "wiki", "external.md");
+    const seen = async (query: string) => normalize(await callTool("search", { query }), bundle);
     const externalNote = (word: string) =>
       `---\ntype: Concept\ntitle: External\n---\n\n# External\n\n${word} swims here.\n`;
 
-    for (const bundle of [tsBundle, rustBundle]) {
-      await writeFile(join(bundle, "wiki", "external.md"), externalNote("zebrafish"), "utf8");
-    }
+    await writeFile(path, externalNote("zebrafish"), "utf8");
     await Bun.sleep(900);
-    const [tsFound, rustFound] = await seen("zebrafish");
-    expect(tsFound).toContain("external");
-    expect(rustFound).toBe(tsFound);
+    expect(await seen("zebrafish")).toContain("external");
 
-    for (const bundle of [tsBundle, rustBundle]) {
-      await writeFile(join(bundle, "wiki", "external.md"), externalNote("narwhal"), "utf8");
-    }
+    await writeFile(path, externalNote("narwhal"), "utf8");
     await Bun.sleep(900);
-    const [tsOld, rustOld] = await seen("zebrafish");
-    expect(rustOld).toBe(tsOld);
-    const [tsNarwhal, rustNarwhal] = await seen("narwhal");
-    expect(tsNarwhal).toContain("external");
-    expect(rustNarwhal).toBe(tsNarwhal);
+    expect(await seen("zebrafish")).toContain("No matches");
+    expect(await seen("narwhal")).toContain("external");
 
-    for (const bundle of [tsBundle, rustBundle]) await rm(join(bundle, "wiki", "external.md"));
+    await rm(path);
     await Bun.sleep(900);
-    const [tsGone, rustGone] = await seen("narwhal");
-    expect(tsGone).toContain("No matches");
-    expect(rustGone).toBe(tsGone);
+    expect(await seen("narwhal")).toContain("No matches");
   }, 30_000);
 });

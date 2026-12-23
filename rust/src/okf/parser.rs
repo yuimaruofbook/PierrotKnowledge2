@@ -1,4 +1,4 @@
-//! Concept (de)serialisation (`src/bun/okf/parser.ts`).
+//! Concept (de)serialisation.
 //!
 //! The TS owns the only YAML dependency (npm `yaml` 2.x, YAML 1.2 core
 //! schema). This port parses with `yaml-rust2` events, resolving plain scalars

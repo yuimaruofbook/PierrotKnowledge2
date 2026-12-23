@@ -1,11 +1,16 @@
-//! The expression language of `.base` files (`src/shared/okf/base-expr.ts`).
+//! The expression language of `.base` files.
 //!
 //! A small, safe subset of what Obsidian Bases accepts in filters, formulas and
 //! custom summaries. It is parsed and evaluated here and nowhere else: no
 //! `eval`, no host objects (a name that is not a frontmatter key is simply
 //! empty), nothing callable but the fixed functions. Dates are evaluated in
-//! UTC. The TS file documents the supported subset; the two must agree on every
-//! result and every error message.
+//! UTC, so the same file gives the same rows on every machine.
+//!
+//! Supported: number / string / boolean / null / list literals, `+ - * / %`,
+//! comparison, `&& || !`, `a.b`, `a[i]`, and calls of the fixed functions and
+//! methods. Not supported: regular-expression literals, object literals,
+//! `this`, and the functions Obsidian has but this app cannot evaluate, which
+//! are reported by name.
 
 use crate::shared::js_compat::{
     from_utf16, is_js_space, js_number, js_number_to_string, js_regex, js_round, js_to_fixed,
@@ -57,7 +62,7 @@ fn err<T>(message: impl Into<String>) -> Eval<T> {
 
 // ---- limits ------------------------------------------------------------------------
 // A `.base` file may come from an agent or the web, so no expression in it may be
-// able to exhaust the stack, memory or time. The TS port uses the same numbers.
+// able to exhaust the stack, memory or time.
 
 /// Deepest syntax tree, counting every level (operators and `.a.b` chains too).
 pub const MAX_AST_DEPTH: usize = 128;

@@ -1,10 +1,10 @@
-//! SYSTEMMAP.md: the map of the system itself (`src/shared/okf/systemmap.ts`).
+//! SYSTEMMAP.md: the map of the system itself.
 //!
 //! Two halves. The prose is written once (then yours: edit it freely). The
 //! section between the markers is generated from the open bundle by
 //! `system_map { refresh: true }`, and only that section is ever rewritten, so
 //! what you wrote around it survives byte for byte. The prose itself is the
-//! files in `templates/`, shared with the Bun build.
+//! files in `templates/`.
 
 use crate::shared::okf::canvas::clip;
 use crate::shared::okf::para::{ParaClass, PARA_ORDER};

@@ -1,5 +1,4 @@
-//! The built-in agent loop, for model servers that cannot speak MCP
-//! (`src/bun/agent/loop.ts` and `openai.ts`).
+//! The built-in agent loop, for model servers that cannot speak MCP.
 //!
 //! Ollama and llama.cpp emit tool calls but run nothing; this calls the model,
 //! executes what it asked for through the same `call_tool` the MCP server uses,

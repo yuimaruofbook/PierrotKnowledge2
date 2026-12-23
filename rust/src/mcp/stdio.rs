@@ -1,4 +1,4 @@
-//! MCP over stdio: newline-delimited JSON-RPC 2.0 (`src/bun/mcp/stdio.ts`).
+//! MCP over stdio: newline-delimited JSON-RPC 2.0.
 //!
 //! MCP's stdio transport frames one JSON object per line. It is not the LSP
 //! `Content-Length` framing, and a server that emits headers is silently

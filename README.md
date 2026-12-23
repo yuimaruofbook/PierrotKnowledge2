@@ -19,9 +19,9 @@ there is one write path, so a human edit and an agent edit cannot disagree.
 
 | | What it is | Who runs it | Resident memory |
 |---|---|---|---|
-| **`ui`** | The full interface, served to a browser you already have open | **you** | **about 60 MB**: server 11 MB (Rust; 86 MB as the Bun build) + browser tab 49 MB |
-| **Headless** | MCP server over stdio, no interface at all | **an agent** | **9 MB** (Rust; 95 MB as the Bun build) |
-| **CLI** | One command, one answer, exits | either | — (0.04 s per run; 0.19 s as the Bun build) |
+| **`ui`** | The full interface, served to a browser you already have open | **you** | **about 60 MB**: server 11 MB + browser tab 49 MB |
+| **Headless** | MCP server over stdio, no interface at all | **an agent** | **9 MB** |
+| **CLI** | One command, one answer, exits | either | — (0.04 s per run) |
 
 **Agents run headless. Always.** An agent host — Claude Code, Codex, opencode,
 Hermes — spawns `build/headless/okf-mcp.exe` itself and talks to it over stdio.
@@ -30,10 +30,10 @@ It is one process with no page attached, which is where the difference between
 speaks RPC to a browser, not MCP, and there is nothing there for an agent to
 call.
 
-Build it with `bun run build:headless` (`SETUP.bat -Connect` does it for you)
-and register it from the connections panel. Without that binary the config
-written for an agent falls back to `bun run …/standalone.ts`, which works only
-where the agent host's own environment has Bun on `PATH`.
+Setup installs it; register it with `SETUP.bat -Connect` or from the
+connections panel. Configs written by versions up to 0.11 that start
+`bun run …/standalone.ts` keep working where Bun is installed; registering
+again replaces them with the binary.
 
 There was a fourth mode: a packaged desktop window, removed at 0.5.0. See
 [Honest numbers](#honest-numbers) for why.
@@ -63,28 +63,22 @@ moment later rather than through any connection between them.
 
 | | `ui` mode | Desktop (removed at 0.5.0) | Obsidian |
 |---|---|---|---|
-| Resident memory | **about 60 MB** (135 MB as the Bun build) | 633 MB | 424 MB |
+| Resident memory | **about 60 MB** | 633 MB | 424 MB |
 | ├ the app itself | 11 MB (Rust server) | 241 MB | — |
 | └ the page's renderer | 49 MB (browser tab) | 360 MB (6 renderer processes) | — |
-| On disk after setup | **147 MB** | — | 373 MB |
+| On disk after setup | **about 20 MB** | — | 373 MB |
 
-Of the 147 MB, 145 MB is `node_modules` and **1.4 MB is this project**. The
-three runtime dependencies are `marked`, `turndown` and `yaml`. The desktop
-column is left blank rather than estimated: that build no longer exists to
-measure, and the figure in earlier revisions of this table was the headless
-executable's size mislabelled.
+The desktop column is left blank rather than estimated: that build no longer
+exists to measure.
 
-Headless is a separate shape again: `bun run build:headless` produces one
-self-contained executable — no `node_modules`, no Bun on `PATH` — and that is
-all an agent host needs. With a Rust toolchain (`cargo`) on `PATH` it builds
-the Rust port in `rust/`: **8 MB**, about **9 MB resident** (15 MB on 1,500 notes), first answer in
-**33 ms**. Without one, Bun compiles the TypeScript into a 155 MB executable (Bun 1.5)
-that answers identically — `test/rust-parity.test.ts` sends the same 186 MCP
-calls to both and requires byte-identical replies. `bun run build:cli` does the
-same for the CLI (`build/cli/okf`, 9 MB), which the `PierrotKnowledge2`
-launcher prefers; its `ui` serves the same interface from Rust, so a machine
-with both binaries and the built page needs no Bun at all. `OKF_BUILD=bun`
-forces the Bun build.
+The programs are two self-contained executables with no runtime beside them:
+`okf` (the CLI and the interface's server, 11 MB) and `okf-mcp` (what an agent
+spawns: 8 MB, about **9 MB resident**, 15 MB on 1,500 notes, first answer in
+**33 ms**). Until 0.11 there was a second build of both in TypeScript on Bun,
+which took 95 MB resident headless and 86 MB serving the page. It answered
+identically, so keeping it meant writing every change twice for no gain; it was
+removed in 0.12.0. Its recorded answers are now the tests the Rust build has to
+pass.
 
 **The desktop build was not light and never became light.** At 633 MB it was
 heavier than Obsidian. The premise this project began with — that the system
@@ -96,7 +90,7 @@ codebase could fix.
 So it is gone. By the end it was the same Vite bundle, the same RPC surface
 and the same `Workspace` as `ui` mode, and its *only* exclusive capability was
 the native folder dialog — which the OS opens for any process that asks, and
-now does (`src/bun/platform.ts`). What that left was 5× the memory and a
+now does (`rust/src/platform.rs`). What that left was 5× the memory and a
 patched pin of a young desktop framework, for a dialog.
 
 One thing was genuinely lost, and it is worth naming rather than burying: a
@@ -105,17 +99,12 @@ not. `ui` binds to loopback and mints a per-run token, but an extension with
 host access to `127.0.0.1` can read the page. If that matters for your threat
 model, open it in a browser profile with no extensions.
 
-Everything written for this project is 0.8 MB under `src/` — 1.4 MB with the
-tests, docs and scripts — with a live heap around 10 MB. There is nothing left
-to trim on our side.
-
 ---
 
 ## Install
 
-One command per platform. Setup installs the Rust build for your platform
-(verified against the release's digest) and needs nothing else; where that is
-not possible it falls back to Bun, which it installs for you if needed.
+One command per platform. Setup installs the build for your platform, verified
+against the release's digest, and needs nothing else.
 
 **The one-liner** — the whole application is one binary (about 11 MB, with
 the interface inside it). This downloads the one for your machine, verifies it
@@ -146,8 +135,9 @@ okf update --apply      replace the binary with the newest release, verified
 okf uninstall           show what removing it involves; nothing happens until --apply
 ```
 
-The zip below is the same application as source, for development or for a
-platform with no binary.
+The zip below is the same application as source, for development. On a platform
+with no binary, setup builds it there if a Rust toolchain (`cargo`) is
+installed.
 
 **From a downloaded zip, Windows** — double-click `SETUP.bat`, or:
 
@@ -166,8 +156,8 @@ bash SETUP.command
 > disk got there. Setup also clears macOS's quarantine flag, so double-clicking
 > works from then on.
 
-Either one installs dependencies, builds the interface, scaffolds a starter
-bundle and puts a launcher on the Desktop. Both are safe to re-run.
+Either one installs the two programs (built with `cargo` if you have it,
+otherwise downloaded and verified), scaffolds a starter bundle and puts a launcher on the Desktop. Both are safe to re-run.
 
 Add `-Connect` (Windows) or `--connect` (macOS / Linux) to also register this
 bundle with every agent host found on the machine — Claude Code, Codex,
@@ -338,7 +328,7 @@ One panel, one page, three sections.
   install the probe cannot see (Cursor on Windows, usually).
 - **Anything else local that speaks MCP** — `PierrotKnowledge2 mcp-config`
   prints the entry to paste, in the dialect you ask for (`--format json | toml
-  | opencode | yaml | command`). It is built from the same `serverSpecFor` the
+  | opencode | yaml | command`). It is built from the same `server_spec_for` the
   one-press connection uses, so a pasted config and a written one cannot
   describe different servers. Printed rather than written, because editing a
   config whose shape has not been verified is how a connection ends up looking
@@ -368,9 +358,8 @@ Credentials are never typed into this app.
 
 Double-click `UPDATE.bat` (Windows) or run `bash UPDATE.command` (macOS /
 Linux). It checks, verifies and shows the release notes, asks once, and on `y`
-installs the release and brings `build/` up to date — with Bun, `bun install`,
-the interface and whichever binaries were built here before; without Bun, the
-new version's verified Rust builds (the interface ships prebuilt). Quit the app and any agent using it first: a
+installs the release and the new version's verified programs (the interface
+ships prebuilt). Quit the app and any agent using it first: a
 running binary cannot be replaced, and that step is reported as failed.
 
 > **Coming from 0.8.0 or earlier?** `UPDATE.bat` arrives with 0.8.1, so that
@@ -387,11 +376,9 @@ The command form:
 When a newer release exists and you are online, the interface shows a pulsing
 indicator; opening it renders the release notes.
 
-An update replaces source, never `build/` — so anything you compiled is still
-the previous release until you rebuild it, and the launcher and every agent
-host *prefer* those compiled copies. `--apply` names each stale binary and the
-command that rebuilds it rather than leaving you with a new version that
-nothing is running.
+`--apply` alone replaces source, never `build/`, where the programs are. It
+names each one that is still the previous release and the command that brings
+it level; `--apply --rebuild` (what `UPDATE.bat` passes) does it for you.
 
 ### Uninstalling
 
@@ -446,7 +433,7 @@ from it — `.rag/` is derived and can be deleted and rebuilt at any time.
 
 ## Built with
 
-Rust · Bun (tested on 1.5.0) · Vite · TypeScript strict (`exactOptionalPropertyTypes` included) ·
+Rust for the server and CLI · TypeScript and Vite for the page ·
 SQLite FTS5 with BM25 · MCP over NDJSON stdio. No UI framework, no bundled
 browser engine — the interface is served to the one you already run.
 
@@ -456,8 +443,12 @@ and is not known. The one place the OS is touched directly is the folder dialog
 (`powershell` / `osascript` / `zenity` or `kdialog`), and it degrades to typing
 a path when there is no desktop session.
 
-About 1,050 TypeScript and 960 Rust tests, and a parity suite that requires both
-builds to answer alike. Typecheck and clippy clean.
+Bun is a development tool only: it builds the page and runs its tests
+(`bun run build:view`, `bun run check`, tested on 1.5.0). `bun run build:cli`
+installs the programs from your source with `cargo`.
+
+About 960 Rust tests, 170 for the page, scripts and binaries, and about 1,900
+recorded answers the programs must keep giving. Typecheck and clippy clean.
 
 ---
 

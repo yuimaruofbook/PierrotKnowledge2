@@ -3,8 +3,21 @@
 //!
 //! A `.base` file is YAML in the format Obsidian Bases reads. This module
 //! checks a parsed document and runs one view of it over a set of concepts
-//! into rows, groups and summaries. The TS file documents the supported
-//! subset; both must give the same rows, the same JSON and the same messages.
+//! into rows, groups and summaries.
+//!
+//! Supported subset (everything else is kept in the file and ignored):
+//!   - top level: `filters`, `formulas`, `properties` (`displayName`),
+//!     `summaries` (custom, over `values`), `views`
+//!   - filters: an expression string, or `and` / `or` / `not` of them
+//!     (`not` is true when none of its entries is)
+//!   - views of type `table` and `cards`: `name`, `filters`, `order`, `sort`,
+//!     `limit`, `groupBy`, `summaries`
+//!   - summaries: Count, Average, Min, Max, Sum, Range, Median, Stddev,
+//!     Earliest, Latest, Checked, Unchecked, Empty, Filled, Unique, or a
+//!     custom one
+//!
+//! Ordering is deterministic: concepts by path, then the view's sort keys (an
+//! empty value sorts last in both directions), then the path again.
 
 use super::base_expr::{
     aggregate, check_expr, compare_values, display, formula_refs, num_str, parse_date, parse_expr,

@@ -1,4 +1,4 @@
-//! The application's identity, in one place (`src/shared/app.ts`).
+//! The application's identity, in one place.
 //!
 //! Its name appears in the window title, the brand, the MCP handshake, the
 //! agent's system prompt and the per-user data directory, so there is one copy.

@@ -1,5 +1,4 @@
-//! The rules an update has to satisfy before anything is written to disk
-//! (`src/shared/update.ts`).
+//! The rules an update has to satisfy before anything is written to disk.
 //!
 //! Pure and apart from the download so they can be tested without a network or
 //! filesystem. Each rule exists because getting it wrong destroys something:

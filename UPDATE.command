@@ -19,23 +19,11 @@ echo "  PierrotKnowledge2 - アップデート"
 echo "  ============================================"
 echo
 
-# A fresh Bun install is not on PATH until the shell restarts.
-if ! command -v bun >/dev/null 2>&1 && [ -x "$HOME/.bun/bin/bun" ]; then
-  export PATH="$HOME/.bun/bin:$PATH"
-fi
-
-# An install that never ran Bun (no node_modules) stays on the Rust build even
-# when Bun happens to be on PATH: no dependencies, nothing to rebuild.
-if [ ! -d node_modules ] && [ -x build/cli/okf ]; then
-  build/cli/okf update --confirm --rebuild "$@" || status=$?
-elif command -v bun >/dev/null 2>&1; then
-  # The source, not build/cli/okf: rebuilding that binary is part of the update.
-  bun run src/bun/cli/main.ts update --confirm --rebuild "$@" || status=$?
-elif [ -x build/cli/okf ]; then
-  # Without Bun the Rust build updates itself; renaming over a running binary is safe here.
+if [ -x build/cli/okf ]; then
+  # Renaming over a running binary is safe here, so it can replace itself.
   build/cli/okf update --confirm --rebuild "$@" || status=$?
 else
-  echo "  Bun も build/cli/okf も見つかりません。先に SETUP.command を実行してください。" >&2
+  echo "  build/cli/okf が見つかりません。先に SETUP.command を実行してください。" >&2
   status=1
 fi
 

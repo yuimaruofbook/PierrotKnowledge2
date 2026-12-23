@@ -21,20 +21,11 @@ if [ $# -gt 0 ]; then
   set -- "$first" "$@"
 fi
 
-if [ -x "$ROOT/build/cli/okf" ]; then
-  exec "$ROOT/build/cli/okf" "$@"
+# No executable yet: an install that ran on Bun until 0.11 has just been
+# updated, or setup never ran. Install it once, then carry on. Its messages go
+# to stderr: whoever runs this command may be reading its output.
+if [ ! -x "$ROOT/build/cli/okf" ]; then
+  bash "$ROOT/scripts/setup.sh" --binaries-only >&2
 fi
 
-# A Desktop launcher starts with the GUI session's PATH, which on Linux and
-# macOS rarely contains ~/.bun/bin — that is added by the shell's rc file.
-if ! command -v bun >/dev/null 2>&1 && [ -x "$HOME/.bun/bin/bun" ]; then
-  export PATH="$HOME/.bun/bin:$PATH"
-fi
-
-if ! command -v bun >/dev/null 2>&1; then
-  echo "Bun が見つかりません。https://bun.sh からインストールしてください。" >&2
-  exit 1
-fi
-
-cd "$ROOT"
-exec bun run src/bun/cli/main.ts "$@"
+exec "$ROOT/build/cli/okf" "$@"

@@ -1,4 +1,4 @@
-//! Lifecycle tags: `Product` and `DEAD` (`src/shared/okf/lifecycle.ts`).
+//! Lifecycle tags: `Product` and `DEAD`.
 //!
 //! PARA says how current a note is; lifecycle says what kind of status it has.
 //! A Product concept is finished, trusted output; a DEAD concept is retired

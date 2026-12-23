@@ -1,11 +1,23 @@
-//! Keeping typed relations pointing at a concept that moves
-//! (`src/shared/okf/relation-edit.ts`).
+//! Keeping typed relations pointing at a concept that moves.
 //!
 //! `relations:` lives in the frontmatter, where the YAML is the author's: key
 //! order, quoting, comments and indentation all stay as written. So this edits
 //! only the text of the relation entries that must change, in place, and
 //! refuses (reports the entry) when it cannot be sure it found the right text.
-//! The TS file documents the shapes it reads; this makes the same edits.
+//!
+//! It recognises the shapes people write:
+//!
+//! ```yaml
+//! relations:
+//!   depends_on: [a/b, "[[c]]"]      # flow list on one line
+//!   part_of:
+//!     - wiki/x/y.md                 # block list
+//!   see_also: z/w                   # a single value
+//! ```
+//!
+//! Anything else (anchors, multi-line flow lists, block scalars, tabs) is left
+//! alone and reported. Each located value is checked against what the YAML
+//! parser read for the same entry before it is touched.
 
 use crate::shared::js_compat::{js_trim, js_trim_end};
 use crate::shared::okf::frontmatter::split_frontmatter;

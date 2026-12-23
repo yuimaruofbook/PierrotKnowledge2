@@ -1,5 +1,4 @@
-//! Loops: one file per loop *design*, holding that design's run history
-//! (`src/shared/okf/loop.ts`; `loop` is a Rust keyword, hence `loop_`).
+//! Loops: one file per loop *design*, holding that design's run history.
 //!
 //! A loop design is a repeatable unit of agent work, written once and run many
 //! times. Each design owns exactly one file and every run of it appends to that

@@ -36,20 +36,20 @@ suffix removed» に一致します。`raw/` と `.rag/` はバンドルの外�
 
 | # | 仕様の要求 | 実装 | 検証 |
 |---|-----------|------|------|
-| 1 | 非予約 `.md` はすべて解析可能な YAML frontmatter を持つ | `checkConformance` が検出し、UI とMCPに報告 | `okf-shared.test.ts` |
-| 2 | frontmatter に非空の `type` が必須 | 同上。`create_concept` は構造上違反不能 | `okf-shared.test.ts`, `mcp.test.ts` |
-| 3 | 予約ファイルは §8 / §9 の構造に従う | `renderIndexMd` / `insertLogEntry` が仕様形式で生成 | `reserved.test.ts` |
+| 1 | 非予約 `.md` はすべて解析可能な YAML frontmatter を持つ | `checkConformance` が検出し、UI とMCPに報告 | `shared/okf/concept.rs` |
+| 2 | frontmatter に非空の `type` が必須 | 同上。`create_concept` は構造上違反不能 | `shared/okf/concept.rs`, `mcp/tools_tests.rs` |
+| 3 | 予約ファイルは §8 / §9 の構造に従う | `renderIndexMd` / `insertLogEntry` が仕様形式で生成 | `shared/okf/reserved.rs` |
 
 ### 消費者側の禁止事項（MUST NOT）
 
 | 仕様 | 実装 | 検証 |
 |------|------|------|
-| 任意フィールド欠落を理由に**拒否してはならない** | `type` のみの概念は完全準拠として扱う | `okf-shared.test.ts` |
-| 未知の `type` 値で拒否してはならない | `type` は自由文字列。列挙で検証しない | `okf-shared.test.ts` |
-| 未知の追加キーで拒否してはならない | round-trip で保持。検証もしない | `okf-shared.test.ts` |
-| リンク切れで拒否してはならない | 未解決は `resolved: null`。エラーではない | `okf-shared.test.ts` |
-| `index.md` 欠落で拒否してはならない | 任意。無ければ生成を提案するのみ | `workspace.test.ts` |
-| bare `verified` マッピングは1要素リストとして扱う | `deriveTrustTier` が配列化 | `okf-shared.test.ts` |
+| 任意フィールド欠落を理由に**拒否してはならない** | `type` のみの概念は完全準拠として扱う | `shared/okf/concept.rs` |
+| 未知の `type` 値で拒否してはならない | `type` は自由文字列。列挙で検証しない | `shared/okf/concept.rs` |
+| 未知の追加キーで拒否してはならない | round-trip で保持。検証もしない | `shared/okf/concept.rs` |
+| リンク切れで拒否してはならない | 未解決は `resolved: null`。エラーではない | `shared/okf/concept.rs` |
+| `index.md` 欠落で拒否してはならない | 任意。無ければ生成を提案するのみ | `workspace_tests.rs` |
+| bare `verified` マッピングは1要素リストとして扱う | `deriveTrustTier` が配列化 | `shared/okf/concept.rs` |
 
 ---
 
@@ -100,7 +100,7 @@ suffix removed» に一致します。`raw/` と `.rag/` はバンドルの外�
 | 人間と AI の対称性 | ファイル監視で外部変更を即時反映 | エージェントの書き込みが開いているエディタに反映される |
 | `AGENTS.md` を最初に読ませる | `read_agents_md` を第一ツールとして提示 | `initialize` の `instructions` でも明示 |
 
-検証: `fileops.test.ts`, `workspace.test.ts`, `mcp.test.ts`, `paths.test.ts`
+検証: `workspace_tests.rs`, `mcp/tools_tests.rs`, `okf/paths.rs`
 
 ---
 
@@ -122,7 +122,7 @@ OKF は検索方式を規定しません。以下は本アプリの設計判断�
 あり、意味理解ではありません。だからこそ `retrieve` は「見つからない」と言うか、
 最良の語彙一致を**引用付きで**返してエージェントに判断させます。
 
-検証: `rag.test.ts`, `text.test.ts`
+検証: `rag/fts.rs`, `shared/okf/text.rs`
 
 ---
 

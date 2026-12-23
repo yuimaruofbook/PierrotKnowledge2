@@ -3,9 +3,9 @@ rem ===========================================================================
 rem  PierrotKnowledge2 - one-touch setup for Windows.
 rem  Double-click this file. Everything else is automatic.
 rem
-rem    1. install Bun if missing      4. build the interface
-rem    2. install dependencies        5. create a starter knowledge bundle
-rem    3. generate the app icon       6. put an icon on the Desktop
+rem    1. download and verify the programs (Bun and Rust are not needed)
+rem    2. create a starter knowledge bundle
+rem    3. put an icon on the Desktop
 rem
 rem  Safe to run repeatedly: nothing already present is overwritten.
 rem

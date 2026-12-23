@@ -391,3 +391,20 @@ fn dependents_walk_back_by_hops_once_per_page_through_cycles() {
     assert_eq!(seen, vec![("near", 1, "base", Some("depends_on")), ("far", 2, "near", None)]);
     assert_eq!(b.dependents_of("base", 1).len(), 1);
 }
+
+#[test]
+fn a_file_the_scan_leaves_out_is_not_listed_until_the_next_open_either() {
+    let (_d, mut b) = open_scaffolded();
+    let human = WriteOptions { by: Some(Actor::Human), ..Default::default() };
+    let listed = |b: &Bundle| (b.concept_ids(), b.info().non_conformant_count);
+    let before = listed(&b);
+    for path in ["wiki/skills/x/SKILL.md", "wiki/loops/x.md", "loops/x.md", "raw/x.md", "wiki/.obsidian/x.md"] {
+        // No `type`, so it would count as non-conformant too.
+        b.write_file(path, "---\nname: x\n---\n\n# X\n", &human).unwrap();
+        b.read_file(path).unwrap();
+        b.refresh(path).unwrap();
+        assert_eq!(listed(&b), before, "{path}");
+    }
+    b.reload();
+    assert_eq!(listed(&b), before);
+}

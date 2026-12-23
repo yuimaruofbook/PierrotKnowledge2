@@ -1,5 +1,4 @@
-//! One-touch connection to the agent runtimes people actually use
-//! (`src/bun/connect/targets.ts`).
+//! One-touch connection to the agent runtimes people actually use.
 //!
 //! The targets are not one kind of thing:
 //!
@@ -10,9 +9,8 @@
 //!   servers**: they speak OpenAI-compatible HTTP and have no notion of MCP, so
 //!   there is nothing to configure on their side.
 //!
-//! Every config path, dialect and CLI invocation here is byte-for-byte what the
-//! TypeScript writes, so a config written by either implementation is accepted
-//! by the other as "unchanged".
+//! Every config path, dialect and CLI invocation here is byte-for-byte what
+//! earlier versions wrote, so a config they wrote is recognised.
 
 use super::merge::{
     merge_codex_toml, merge_hermes_yaml, merge_mcp_json, merge_opencode_json, remove_from_codex_toml,
@@ -482,9 +480,8 @@ pub fn is_installed(target: &ConnectTarget) -> bool {
         .is_ok_and(|s| s.success())
 }
 
-/// Where `bun run build:headless` (or the Rust build) puts the self-contained
-/// server. The same path for both implementations, so configs written by
-/// either agree.
+/// Where setup installs the MCP server. Agent configs name this path, so it
+/// must not move.
 pub fn headless_binary_path(project_root: &str) -> String {
     nodepath::join(&[
         project_root,
@@ -496,10 +493,9 @@ pub fn headless_binary_path(project_root: &str) -> String {
 
 /// The installation this process is actually running out of.
 ///
-/// Looks for a directory that genuinely contains the server, from each start
-/// point and walking up. Returns `None` when this installation cannot host the
-/// server at all: writing a command into someone's config in that state is
-/// worse than saying so. `start_points` defaults to the running executable's
+/// Looks for a directory that genuinely contains the server binary, from each
+/// start point and walking up. `None` for a standalone `okf`, which is its own
+/// server (see [`server_spec_for`]). `start_points` defaults to the running executable's
 /// directory.
 pub fn find_install_root(start_points: Option<&[&str]>) -> Option<String> {
     let default_start: Vec<String> = std::env::current_exe()
@@ -518,12 +514,9 @@ pub fn find_install_root(start_points: Option<&[&str]>) -> Option<String> {
 
     for start in starts {
         let mut dir = nodepath::resolve1(start);
-        // Deep enough for build/dev-<platform>/<App>/bin, and bounded so a
-        // virtual root cannot spin.
+        // Deep enough for build/<dir>/<App>/bin, and bounded so a
+        // stray start point cannot search far.
         for _hop in 0..8 {
-            if Path::new(&nodepath::join(&[&dir, "src", "bun", "mcp", "standalone.ts"])).exists() {
-                return Some(dir);
-            }
             if Path::new(&headless_binary_path(&dir)).exists() {
                 return Some(dir);
             }
@@ -539,9 +532,9 @@ pub fn find_install_root(start_points: Option<&[&str]>) -> Option<String> {
 
 /// How this app should be launched as an MCP server.
 ///
-/// Prefers the compiled headless binary when it has been built: an agent gets
-/// the same workspace without the window and needs no Bun on PATH. Falls back
-/// to `bun run` so a checkout that has not built anything still connects.
+/// The install's `okf-mcp` when it is there. Otherwise a standalone install,
+/// where the running executable is the server too: `okf serve`, or `okf-mcp`
+/// itself, which takes no command.
 pub fn server_spec_for(project_root: &str, bundle_root: &str) -> StdioServer {
     let binary = headless_binary_path(project_root);
     let mut env = indexmap::IndexMap::new();
@@ -550,49 +543,13 @@ pub fn server_spec_for(project_root: &str, bundle_root: &str) -> StdioServer {
     if Path::new(&binary).exists() {
         return StdioServer { command: binary.replace('\\', "/"), args: Vec::new(), env };
     }
-    // No TypeScript beside us: a standalone install, where this binary is the
-    // server too (`okf serve`). `okf`, or the name a release gives it
-    // (`okf-windows-x64`); never `okf-mcp`, which takes no command.
-    let is_cli = |stem: &str| {
-        stem == "okf" || ["okf-windows-", "okf-macos-", "okf-linux-"].iter().any(|prefix| stem.starts_with(prefix))
-    };
-    if !Path::new(&nodepath::join(&[project_root, "src", "bun", "mcp", "standalone.ts"])).exists() {
-        if let Some(exe) =
-            std::env::current_exe().ok().filter(|p| p.file_stem().and_then(|s| s.to_str()).is_some_and(is_cli))
-        {
-            return StdioServer { command: exe.to_string_lossy().replace('\\', "/"), args: vec!["serve".into()], env };
-        }
-    }
+    let exe = std::env::current_exe().unwrap_or_default();
+    let is_mcp = exe.file_stem().and_then(|s| s.to_str()).is_some_and(|stem| stem.starts_with("okf-mcp"));
     StdioServer {
-        command: bun_command(),
-        args: vec![
-            "run".into(),
-            nodepath::join(&[project_root, "src", "bun", "mcp", "standalone.ts"]).replace('\\', "/"),
-        ],
+        command: exe.to_string_lossy().replace('\\', "/"),
+        args: if is_mcp { Vec::new() } else { vec!["serve".into()] },
         env,
     }
-}
-
-/// How to invoke Bun in a config another program will spawn from.
-///
-/// An absolute path wherever one can be found, because bare `bun` is only on
-/// PATH in a login shell (a GUI-launched agent host on macOS inherits
-/// launchd's PATH). The TS uses `process.execPath` when it is running under
-/// Bun; this process is not Bun, so the first `bun` on PATH stands in for it.
-pub fn bun_command() -> String {
-    let exe = if cfg!(windows) { "bun.exe" } else { "bun" };
-    if let Some(found) = find_on_path(exe) {
-        return found.replace('\\', "/");
-    }
-    if let Some(home) = env_nonempty("HOME").or_else(|| env_nonempty("USERPROFILE")) {
-        let installed = nodepath::join(&[&home, ".bun", "bin", exe]);
-        if Path::new(&installed).exists() {
-            return installed.replace('\\', "/");
-        }
-    }
-    // Nothing absolute to point at. Bare `bun` still works wherever PATH is
-    // inherited, which is every terminal-launched host.
-    "bun".to_string()
 }
 
 /// The first file called `name` in a PATH directory.
@@ -608,7 +565,7 @@ fn find_on_path(name: &str) -> Option<String> {
 }
 
 /// Resolve a bare command name against PATH (with PATHEXT on Windows), the
-/// way Bun's spawn does; a name with a separator is used as given.
+/// way a shell does; a name with a separator is used as given.
 pub fn resolve_command(command: &str) -> String {
     if command.contains('/') || command.contains('\\') {
         return command.to_string();
@@ -1152,10 +1109,10 @@ mod tests {
 
     #[test]
     fn the_server_spec_pins_the_bundle_so_no_open_bundle_round_trip_is_needed() {
-        // No headless binary under this fake root, so it falls back to bun run.
+        // No headless binary under this fake root, so the running program is the server.
         let spec = server_spec_for("C:/proj-with-no-build", "C:/notes");
-        assert_eq!(spec.command, bun_command());
-        assert!(spec.args[1].contains("standalone.ts"));
+        assert_eq!(spec.command, slash(&std::env::current_exe().unwrap().to_string_lossy()));
+        assert_eq!(spec.args, ["serve"]);
         assert_eq!(spec.env.get("OKF_BUNDLE").map(String::as_str), Some("C:/notes"));
     }
 
@@ -1181,7 +1138,7 @@ mod tests {
     }
 
     #[test]
-    fn the_headless_path_is_the_one_the_ts_uses() {
+    fn the_headless_path_is_the_one_setup_installs_to() {
         let path = slash(&headless_binary_path("C:/proj"));
         assert_eq!(
             path,
@@ -1441,21 +1398,11 @@ mod tests {
     // ---- find_install_root
 
     #[test]
-    fn finds_a_checkout_by_its_server_source() {
-        let dir = tmp();
-        let root = path_of(&dir);
-        let mcp = dir.path().join("src").join("bun").join("mcp");
-        fs::create_dir_all(&mcp).unwrap();
-        fs::write(mcp.join("standalone.ts"), "").unwrap();
-        assert_eq!(find_install_root(Some(&[&mcp.to_string_lossy()])), Some(nodepath::resolve1(&root)));
-    }
-
-    #[test]
     fn walks_up_from_a_nested_executable() {
         let dir = tmp();
-        let mcp = dir.path().join("src").join("bun").join("mcp");
-        fs::create_dir_all(&mcp).unwrap();
-        fs::write(mcp.join("standalone.ts"), "").unwrap();
+        let binary = headless_binary_path(&path_of(&dir));
+        fs::create_dir_all(nodepath::dirname(&binary)).unwrap();
+        fs::write(&binary, "").unwrap();
         let exe = dir.path().join("build").join("dev-win-x64").join("App").join("bin");
         fs::create_dir_all(&exe).unwrap();
         assert_eq!(
@@ -1475,25 +1422,23 @@ mod tests {
         assert_eq!(find_install_root(Some(&[&start])), Some(nodepath::resolve1(&root)));
     }
 
-    /// Bun's virtual root: `B:/~BUN/root` on Windows, `/$bunfs/root` elsewhere.
-    /// The Windows spelling is a *relative* path on POSIX, which resolves into
-    /// the working directory — this repository — and is found there.
-    const VIRTUAL_ROOT: &str = if cfg!(windows) { "B:/~BUN/root/okf-wiki" } else { "/$bunfs/root/okf-wiki" };
+    /// A start point with no install above it.
+    const NOWHERE: &str = if cfg!(windows) { "B:/nowhere/okf-wiki" } else { "/nowhere/okf-wiki" };
 
     #[test]
-    fn returns_none_for_a_virtual_root_rather_than_inventing_a_path() {
-        assert_eq!(find_install_root(Some(&[VIRTUAL_ROOT])), None);
+    fn returns_none_rather_than_inventing_a_path() {
+        assert_eq!(find_install_root(Some(&[NOWHERE])), None);
     }
 
     #[test]
-    fn the_second_start_point_is_used_when_the_first_is_virtual() {
+    fn the_second_start_point_is_used_when_the_first_has_no_install() {
         let dir = tmp();
-        let mcp = dir.path().join("src").join("bun").join("mcp");
-        fs::create_dir_all(&mcp).unwrap();
-        fs::write(mcp.join("standalone.ts"), "").unwrap();
+        let binary = headless_binary_path(&path_of(&dir));
+        fs::create_dir_all(nodepath::dirname(&binary)).unwrap();
+        fs::write(&binary, "").unwrap();
         let root = path_of(&dir);
         assert_eq!(
-            find_install_root(Some(&[VIRTUAL_ROOT, &root])),
+            find_install_root(Some(&[NOWHERE, &root])),
             Some(nodepath::resolve1(&root))
         );
     }

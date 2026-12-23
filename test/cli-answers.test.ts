@@ -1,40 +1,31 @@
 /**
- * The Rust `okf` CLI answers exactly as the TypeScript one does.
+ * What the `okf` command prints, held to recorded answers.
  *
- * The same script of command lines is run through both — `bun run
- * src/bun/cli/main.ts …` and the release binary — each against its own copy of
- * the same scaffolded bundle, with HOME / APPDATA / XDG pointed at its own
- * empty sandbox so neither can see (or touch) the real user's settings,
- * session or tool configs. Stdout, stderr and the exit code must match
- * byte for byte once the parts that differ by nature are masked (see
- * `normalize`): where the bundle and the sandbox are, the clock, and the
- * command a tmux pane uses to call this very program.
+ * A script of command lines is run through the release binary, laid out as an
+ * install in a temp folder, with HOME / APPDATA / XDG pointed at an empty
+ * sandbox and PATH at an empty folder, so nothing of the machine it runs on can
+ * be seen or touched. Stdout, stderr and the exit code must match
+ * `__snapshots__` once the parts that differ by nature are masked (see
+ * `normalize`). The answers were first recorded from the TypeScript CLI this
+ * one replaced; `--update-snapshots` re-records a deliberate change.
  *
  * Nothing here ever applies anything: `update` stops at the safety check (no
  * network), `uninstall` only prints its plan, and rmux is limited to the
  * read-only subcommands. `ui` is exercised only on its no-bundle usage error:
- * with a bundle it would start a server.
+ * page-answers.test.ts drives a running one.
  *
- * Skipped when the Rust binary has not been built (`cargo build --release
- * --manifest-path rust/Cargo.toml`), or point `OKF_RUST_CLI` at one.
+ * Skipped when the binary has not been built (`cargo build --release
+ * --manifest-path rust/Cargo.toml`), or point `OKF_CLI` at one.
  */
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync } from "fs";
-import { mkdir, mkdtemp, writeFile } from "fs/promises";
+import { copyFile, mkdir, mkdtemp, writeFile } from "fs/promises";
 import { tmpdir } from "os";
-import { dirname, join, resolve } from "path";
-import { scaffoldBundle } from "../src/bun/okf/scaffold";
-import { TOOLS } from "../src/bun/mcp/tools";
-import { removeTempDir } from "./helpers";
+import { basename, join } from "path";
+import TOOLS from "../rust/src/mcp/tools.json";
+import { OKF_BINARY, answersReady, initBundle, removeTempDir } from "./helpers";
 
-const RUST_CLI =
-  process.env.OKF_RUST_CLI ??
-  resolve("rust", "target", "release", process.platform === "win32" ? "okf.exe" : "okf");
-const TS_CLI = resolve("src", "bun", "cli", "main.ts");
-const ROOT = resolve(".");
-
-/** One command line. `<BUNDLE>` and `<HOME>` stand for each side's own paths. */
+/** One command line. `<BUNDLE>`, `<HOME>` and `<INSTALL>` stand for the sandbox's own paths. */
 interface Step {
   args: string[];
   env?: Record<string, string>;
@@ -383,44 +374,43 @@ const RMUX_STEPS: Step[] = [
 const INSTALL_STEPS: Step[] = [
   // A bundle inside the install folder makes the update refuse before any
   // network is touched.
-  { args: ["update"], env: { OKF_BUNDLE: `${ROOT}/inside-the-install` } },
-  { args: ["Update", "--apply"], env: { OKF_BUNDLE: `${ROOT}/inside-the-install` } },
+  { args: ["update"], env: { OKF_BUNDLE: "<INSTALL>/inside-the-install" } },
+  { args: ["Update", "--apply"], env: { OKF_BUNDLE: "<INSTALL>/inside-the-install" } },
   { args: ["uninstall"], env: { OKF_BUNDLE: "<BUNDLE>" } },
   { args: ["Uninstall", "--purge-settings"], env: { OKF_BUNDLE: "<BUNDLE>" } },
-  { args: ["uninstall"], env: { OKF_BUNDLE: `${ROOT}/inside-the-install` } },
+  { args: ["uninstall"], env: { OKF_BUNDLE: "<INSTALL>/inside-the-install" } },
   { args: ["uninstall"] },
 ];
 
-interface Side {
-  name: "ts" | "rust";
+/** The sandbox one run lives in. */
+interface Box {
+  root: string;
+  install: string;
   command: string[];
   bundle: string;
   home: string;
+  path: string;
 }
 
-interface Outcome {
-  stdout: string;
-  stderr: string;
-  code: number;
+function expand(text: string, box: Box): string {
+  return text
+    .replaceAll("<BUNDLE>", box.bundle)
+    .replaceAll("<HOME>", box.home)
+    .replaceAll("<INSTALL>", box.install);
 }
 
-function expand(text: string, side: Side): string {
-  return text.split("<BUNDLE>").join(side.bundle).split("<HOME>").join(side.home);
-}
-
-function envFor(side: Side, extra: Record<string, string> | undefined): Record<string, string> {
+function envFor(box: Box, extra: Record<string, string> = {}): Record<string, string> {
   const base: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
     // Nothing of the real user's configuration leaks in.
-    if (value !== undefined && !/^(OKF_|XDG_|APPDATA$|LOCALAPPDATA$|HOME$|USERPROFILE$|HOMEDRIVE$|HOMEPATH$)/i.test(key)) {
+    if (value !== undefined && !/^(OKF_|XDG_|PATH$|APPDATA$|LOCALAPPDATA$|HOME$|USERPROFILE$|HOMEDRIVE$|HOMEPATH$|OneDrive)/i.test(key)) {
       base[key] = value;
     }
   }
-  const home = side.home;
+  const { home } = box;
   return {
     ...base,
-    // Bun may live under the real home; keep it findable.
-    PATH: `${dirname(process.execPath)}${process.platform === "win32" ? ";" : ":"}${process.env.PATH ?? ""}`,
+    PATH: box.path,
     HOME: home,
     USERPROFILE: home,
     APPDATA: join(home, "AppData", "Roaming"),
@@ -429,14 +419,14 @@ function envFor(side: Side, extra: Record<string, string> | undefined): Record<s
     XDG_DATA_HOME: join(home, ".local", "share"),
     XDG_STATE_HOME: join(home, ".local", "state"),
     XDG_CACHE_HOME: join(home, ".cache"),
-    ...Object.fromEntries(Object.entries(extra ?? {}).map(([k, v]) => [k, expand(v, side)])),
+    ...Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, expand(v, box)])),
   };
 }
 
-async function runSide(side: Side, one: Step, stdin = ""): Promise<Outcome> {
-  const proc = Bun.spawn([...side.command, ...one.args.map((arg) => expand(arg, side))], {
-    cwd: ROOT,
-    env: envFor(side, one.env),
+async function runOkf(box: Box, one: Step, stdin = ""): Promise<{ stdout: string; stderr: string; code: number }> {
+  const proc = Bun.spawn([...box.command, ...one.args.map((arg) => expand(arg, box))], {
+    cwd: box.install,
+    env: envFor(box, one.env),
     stdin: new Blob([stdin]),
     stdout: "pipe",
     stderr: "pipe",
@@ -451,160 +441,116 @@ async function runSide(side: Side, one: Step, stdin = ""): Promise<Outcome> {
   return { stdout, stderr, code };
 }
 
-/**
- * Mask what differs between two honest runs.
- *
- *  - the bundle and the sandbox home: each side has its own temp folder;
- *  - clocks (`HH:MM:SS`, ISO timestamps): the two runs are a moment apart;
- *  - the command a pane uses to call this program: `bun run "<main.ts>"` for
- *    the TypeScript CLI, the quoted path of the executable for the Rust one.
- */
-function normalize(text: string, side: Side): string {
-  const paneCommand =
-    side.name === "ts"
-      ? [`bun run "${TS_CLI}"`, `bun run '${TS_CLI}'`]
-      : [`"${RUST_CLI}"`, `'${RUST_CLI}'`];
+/** Today, local or UTC: log rows and generated names are dated. */
+const days = (): string[] => {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return [now.toISOString().slice(0, 10), `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`];
+};
+
+/** Mask what differs between two honest runs: the sandbox's paths and the clock. */
+function normalize(text: string, box: Box): string {
   let result = text;
-  for (const command of paneCommand) result = result.split(command).join("<OKF>");
   for (const [path, token] of [
-    [side.bundle, "<BUNDLE>"],
-    [side.home, "<HOME>"],
+    [box.command[0]!, "<OKF>"],
+    [box.bundle, "<BUNDLE>"],
+    [box.home, "<HOME>"],
+    [box.install, "<INSTALL>"],
   ] as const) {
     for (const form of [JSON.stringify(path).slice(1, -1), path.replace(/\\/g, "/"), path]) {
-      result = result.split(form).join(token);
+      result = result.replaceAll(form, token);
     }
   }
-  return result
+  result = result.replaceAll('"<OKF>"', "<OKF>").replaceAll("'<OKF>'", "<OKF>");
+  result = result
     .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?/g, "<TIME>")
     .replace(/\b\d{2}:\d{2}:\d{2}\b/g, "<CLOCK>");
+  for (const day of days()) result = result.replaceAll(day, "<TODAY>");
+  return result;
 }
 
-async function makeSide(name: Side["name"], command: string[], sandbox: string): Promise<Side> {
-  const bundle = join(sandbox, `${name}-bundle`);
-  const home = join(sandbox, `${name}-home`);
-  await mkdir(bundle, { recursive: true });
-  await mkdir(home, { recursive: true });
-  await scaffoldBundle(bundle);
+/** An install holding only what makes it one, a bundle, and an empty home. */
+async function makeBox(): Promise<Box> {
+  const root = await mkdtemp(join(tmpdir(), "okf-cli-answers-"));
+  const box = { root, install: join(root, "install"), bundle: join(root, "bundle"), home: join(root, "home"), path: join(root, "path") };
+  const cli = join(box.install, "build", "cli");
+  for (const dir of [join(box.install, "src"), cli, box.bundle, box.home, box.path]) await mkdir(dir, { recursive: true });
+  await writeFile(join(box.install, "package.json"), '{ "name": "okf-wiki", "version": "0.0.1" }\n', "utf8");
+  const binary = join(cli, basename(OKF_BINARY));
+  await copyFile(OKF_BINARY, binary);
+  initBundle(box.bundle);
   await writeFile(
-    join(bundle, "wiki", "alpha.md"),
+    join(box.bundle, "wiki", "alpha.md"),
     "---\ntype: Concept\ntitle: Alpha\ndescription: 最初の概念\ntags: [parity]\n---\n\n# Alpha\n\n日本語の検索ができる知識。\n\n## 詳細\n\nalpha の詳しい説明。\n",
     "utf8"
   );
-  return { name, command, bundle, home };
+  return { ...box, command: [binary] };
 }
 
-const ready = existsSync(RUST_CLI);
-if (!ready) console.log(`  (Rust CLI not built at ${RUST_CLI} — CLI parity test skipped)`);
+const ready = answersReady("command test");
 
-describe.skipIf(!ready)("Rust okf CLI parity", () => {
-  let sandbox: string;
-  let ts: Side;
-  let rust: Side;
+describe.skipIf(!ready)("okf command answers", () => {
+  let box: Box;
 
   beforeAll(async () => {
-    sandbox = await mkdtemp(join(tmpdir(), "okf-cli-parity-"));
-    ts = await makeSide("ts", [process.execPath, "run", TS_CLI], sandbox);
-    rust = await makeSide("rust", [RUST_CLI], sandbox);
+    box = await makeBox();
   });
 
   afterAll(async () => {
-    await removeTempDir(sandbox);
+    await removeTempDir(box.root);
   });
 
-  /** Run a script through both sides (concurrently: they share nothing) and compare. */
-  async function compare(script: Step[]): Promise<number> {
+  /** Run a script and hold every channel to its recorded answer. */
+  async function check(script: Step[]): Promise<number> {
     for (const one of script) {
-      const [expected, actual] = await Promise.all([runSide(ts, one), runSide(rust, one)]);
+      const { stdout, stderr, code } = await runOkf(box, one);
       const label = `okf ${one.args.join(" ")}${one.env ? `  env=${JSON.stringify(one.env)}` : ""}`;
-      for (const channel of ["stdout", "stderr"] as const) {
-        expect(`${label} [${channel}]\n${normalize(actual[channel], rust)}`).toBe(
-          `${label} [${channel}]\n${normalize(expected[channel], ts)}`
-        );
-      }
-      expect(`${label} [exit]\n${actual.code}`).toBe(`${label} [exit]\n${expected.code}`);
+      expect(`${label}\n[exit ${code}]\n[stdout]\n${normalize(stdout, box)}\n[stderr]\n${normalize(stderr, box)}`).toMatchSnapshot();
     }
     return script.length;
   }
 
   test("help, per-tool help, aliases and usage errors", async () => {
-    expect(await compare(HELP_STEPS)).toBeGreaterThan(60);
+    expect(await check(HELP_STEPS)).toBeGreaterThan(60);
   }, 300_000);
 
   test("read commands, flag coercion and argument errors", async () => {
-    expect(await compare(READ_STEPS)).toBeGreaterThan(60);
+    expect(await check(READ_STEPS)).toBeGreaterThan(60);
   }, 300_000);
 
-  test("write commands leave both bundles the same", async () => {
-    expect(await compare(WRITE_STEPS)).toBeGreaterThan(40);
+  test("write commands", async () => {
+    expect(await check(WRITE_STEPS)).toBeGreaterThan(40);
   }, 300_000);
 
   test("lifecycle, context range, know-how and activity commands", async () => {
-    expect(await compare(FEATURE_STEPS)).toBeGreaterThan(40);
+    expect(await check(FEATURE_STEPS)).toBeGreaterThan(40);
   }, 300_000);
 
   test("base commands", async () => {
-    expect(await compare(BASE_STEPS)).toBeGreaterThan(15);
+    expect(await check(BASE_STEPS)).toBeGreaterThan(15);
   }, 300_000);
 
   test("canvas, graph-schema and system-map commands", async () => {
-    expect(await compare(CANVAS_STEPS)).toBeGreaterThan(30);
+    expect(await check(CANVAS_STEPS)).toBeGreaterThan(30);
   }, 300_000);
 
   test("mcp-config in every format", async () => {
-    expect(await compare(CONFIG_STEPS)).toBeGreaterThan(5);
+    expect(await check(CONFIG_STEPS)).toBeGreaterThan(5);
   }, 120_000);
 
   test("rmux plan and the read-only subcommands", async () => {
-    expect(await compare(RMUX_STEPS)).toBeGreaterThan(8);
+    expect(await check(RMUX_STEPS)).toBeGreaterThan(8);
   }, 120_000);
 
   test("update refuses before the network; uninstall prints its plan", async () => {
-    expect(await compare(INSTALL_STEPS)).toBeGreaterThan(4);
+    expect(await check(INSTALL_STEPS)).toBeGreaterThan(4);
   }, 120_000);
 
-  test("serve answers on stdio like the TS CLI", async () => {
+  test("serve answers on stdio", async () => {
     const hello = `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })}\n`;
-    const one = { args: ["serve"], env: { OKF_BUNDLE: "<BUNDLE>" } };
-    const [expected, actual] = await Promise.all([runSide(ts, one, hello), runSide(rust, one, hello)]);
-    expect(normalize(actual.stdout, rust)).toBe(normalize(expected.stdout, ts));
-    expect(actual.code).toBe(expected.code);
-    expect(actual.stdout).toContain('"tools"');
+    const { stdout, code } = await runOkf(box, { args: ["serve"], env: { OKF_BUNDLE: "<BUNDLE>" } }, hello);
+    const answer = JSON.parse(stdout) as { result: { tools: unknown[] } };
+    expect(answer.result.tools).toHaveLength(TOOLS.length);
+    expect(code).toBe(0);
   }, 60_000);
-
-  test("ui and serve run without Bun on PATH", async () => {
-    const empty = join(sandbox, "empty-path");
-    await mkdir(empty, { recursive: true });
-    const env = { ...envFor(rust, undefined), PATH: empty, Path: empty };
-
-    const serve = Bun.spawn([RUST_CLI, "serve", "--bundle", rust.bundle], {
-      cwd: ROOT,
-      env,
-      stdin: "pipe",
-      stdout: "pipe",
-      stderr: "ignore",
-    });
-    serve.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })}
-`);
-    serve.stdin.end();
-    expect(await new Response(serve.stdout).text()).toContain('"tools"');
-    expect(await serve.exited).toBe(0);
-
-    // ui is a server: it is up once it prints its tokenised URL.
-    const ui = Bun.spawn([RUST_CLI, "ui", "--bundle", rust.bundle, "--open", "false"], {
-      cwd: ROOT,
-      env,
-      stdin: "ignore",
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-    const reader = ui.stdout.getReader();
-    let printed = "";
-    while (!/token=[0-9a-f]{48}/.test(printed)) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      printed += new TextDecoder().decode(value);
-    }
-    ui.kill();
-    expect(printed).toMatch(/http:\/\/127\.0\.0\.1:\d+\/\?token=[0-9a-f]{48}/);
-  }, 30_000);
 });

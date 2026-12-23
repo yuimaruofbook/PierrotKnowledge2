@@ -1,40 +1,22 @@
 /**
- * Standalone MCP entry point for external agents (Claude Code, etc.).
+ * Not a server: a forwarder to the Rust one.
  *
- *   OKF_BUNDLE=/path/to/bundle bun run src/bun/mcp/standalone.ts
- *
- * Diagnostics go to stderr only: stdout carries the JSON-RPC stream, and a
- * stray log line there corrupts the protocol.
+ * Until 0.11, connecting an agent on an install without the binary wrote
+ * `bun run …/src/bun/mcp/standalone.ts` into that agent's own config. Such an
+ * entry outlives the update that removed the TypeScript server, so this path
+ * still has to start something. Connecting again replaces the entry; delete
+ * this file once installs from before 0.12 no longer matter.
  */
 
-import { Workspace } from "../workspace";
-import { runStdioServer } from "./stdio";
+import { existsSync } from "fs";
+import { join, resolve } from "path";
+import { installBinaries } from "../../../scripts/binaries";
 
-const bundlePath = process.env.OKF_BUNDLE ?? process.argv[2];
+const root = resolve(import.meta.dir, "..", "..", "..");
+const binary = join(root, "build", "headless", process.platform === "win32" ? "okf-mcp.exe" : "okf-mcp");
 
-// Watching costs nothing here and keeps a long-lived agent session consistent
-// with edits the human makes in the GUI at the same time.
-const workspace = new Workspace({
-  watch: true,
-  onError: (error) => console.error("[okf-wiki mcp]", error),
-});
-
-if (bundlePath) {
-  try {
-    const info = await workspace.open(bundlePath);
-    console.error(`[okf-wiki mcp] opened ${info.root} (${info.conceptCount} concepts)`);
-  } catch (error) {
-    console.error(`[okf-wiki mcp] failed to open ${bundlePath}:`, error);
-  }
-} else {
-  console.error("[okf-wiki mcp] no OKF_BUNDLE set — call the open_bundle tool first");
+if (!existsSync(binary) && !installBinaries()) {
+  console.error(`okf-mcp がありません: ${binary}\nSETUP を実行してください。`);
+  process.exit(1);
 }
-
-const shutdown = () => {
-  void workspace.close().finally(() => process.exit(0));
-};
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
-
-await runStdioServer(workspace);
-await workspace.close();
+process.exit(await Bun.spawn([binary, ...process.argv.slice(2)], { stdin: "inherit", stdout: "inherit", stderr: "inherit" }).exited);

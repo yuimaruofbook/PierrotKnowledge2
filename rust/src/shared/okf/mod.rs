@@ -1,8 +1,5 @@
-//! Port of `src/shared/okf/`. The TS `index.ts` re-exports chunk, concept,
-//! frontmatter, links, rename, reserved, text, workspace-files and daily; the
-//! same set is re-exported here. `para`, `capture`, `skill`, `skill_rank` and
-//! `loop_` are reached through their module paths, as in the TS, and so are
-//! `activity`, `knowhow`, `lifecycle` and `base` (with its `base_expr`).
+//! OKF v0.2 itself: frontmatter, links, reserved files, tags, bases, canvases,
+//! skills and loops. No file access here.
 
 pub mod activity;
 pub mod base;

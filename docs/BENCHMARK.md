@@ -268,10 +268,10 @@ powershell -ExecutionPolicy Bypass -File scripts\bench\trials.ps1 -Trials 3 -Set
 ```
 
 ```bash
-# 2. ヘッドレスの実運用計測
+# 2. ヘッドレスの実運用計測（以下の Bun の数値は 0.11 以前のもの）
 bun run build:headless
 bun run scripts/bench/make-corpus.ts /tmp/bench/wiki 300
-bun run bench:workload /tmp/bench 100 --exe build/headless/okf-mcp.exe
+bun run bench:workload /tmp/bench 100
 ```
 
 | スクリプト | 役割 |

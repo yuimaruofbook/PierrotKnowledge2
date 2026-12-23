@@ -3,8 +3,7 @@
  * which Obsidian reads and writes.
  *
  * This module owns what does not depend on where the text came from: checking
- * a canvas against the spec within fixed bounds, and describing one as a
- * compact text outline an agent can read without a renderer. A canvas is saved
+ * a canvas against the spec within fixed bounds. A canvas is saved
  * exactly as given (nothing is re-serialised), so keys this app does not know
  * and the order of nodes and edges survive a round trip with Obsidian.
  *
@@ -17,8 +16,8 @@
  * rectangle), as in Obsidian. It is resolved with a total order, so groups that
  * overlap or contain each other cannot form a cycle.
  *
- * The Rust port is `rust/src/shared/okf/canvas.rs`; both must give the same
- * errors and the same outline.
+ * The server checks with `rust/src/shared/okf/canvas.rs`; both must give the
+ * same errors.
  *
  * Pure and DOM-free.
  */
@@ -302,111 +301,4 @@ export function groupParents(nodes: readonly CanvasNode[]): number[] {
     }
     return best;
   });
-}
-
-// ---- outline ------------------------------------------------------------------------
-
-/** What a file node points at, if it is a concept. */
-export interface ResolvedFile {
-  title: string;
-  description?: string;
-}
-
-const LABEL_CHARS = 80;
-
-function firstLine(text: string): string {
-  const line = text.split(/\r?\n/).find((l) => l.trim() !== "") ?? "";
-  return clip(line.trim(), LABEL_CHARS);
-}
-
-/** How a node is named in the outline and in edges. */
-function nodeName(node: CanvasNode, resolve: (file: string) => ResolvedFile | null): string {
-  switch (node.type) {
-    case "file": {
-      const found = resolve(String(node.file));
-      return found ? found.title : String(node.file);
-    }
-    case "text":
-      return `"${firstLine(String(node.text))}"`;
-    case "link":
-      return String(node.url);
-    default:
-      return typeof node.label === "string" && node.label !== "" ? clip(node.label, LABEL_CHARS) : `(group ${node.id})`;
-  }
-}
-
-function nodeLine(node: CanvasNode, resolve: (file: string) => ResolvedFile | null): string {
-  const head = `- [${node.id}] ${node.type}`;
-  switch (node.type) {
-    case "file": {
-      const file = `${String(node.file)}${typeof node.subpath === "string" ? node.subpath : ""}`;
-      const found = resolve(String(node.file));
-      if (found) return `${head} ${file} — ${found.title}${found.description ? `: ${found.description}` : ""}`;
-      return /\.md$/i.test(String(node.file)) ? `${head} ${file} (not found)` : `${head} ${file}`;
-    }
-    case "text":
-      return `${head} ${nodeName(node, resolve)}`;
-    case "link":
-      return `${head} ${String(node.url)}`;
-    default:
-      return `${head} ${nodeName(node, resolve)}`;
-  }
-}
-
-/**
- * A canvas as text: nodes by group (file nodes resolved to their concept's
- * title and description), then the edges with their labels.
- *
- * Sections are left out when empty. Groups are listed in file order, each with
- * the nodes it holds directly; a nested group appears as a member of its
- * parent and again as a section of its own.
- */
-export function canvasOutline(
-  canvas: Canvas,
-  resolve: (file: string) => ResolvedFile | null,
-  path?: string
-): string {
-  const nodes = canvas.nodes ?? [];
-  const edges = canvas.edges ?? [];
-  const lines: string[] = [
-    `Canvas${path ? ` ${path}` : ""}: ${nodes.length} node${nodes.length === 1 ? "" : "s"}, ${edges.length} edge${edges.length === 1 ? "" : "s"}`,
-  ];
-
-  const parents = groupParents(nodes);
-  const members = (parent: number): number[] => {
-    const out: number[] = [];
-    parents.forEach((p, i) => {
-      if (p === parent) out.push(i);
-    });
-    return out;
-  };
-
-  nodes.forEach((group, g) => {
-    if (group.type !== "group") return;
-    const held = members(g);
-    lines.push("", `## Group [${group.id}] ${nodeName(group, resolve)} (${held.length} node${held.length === 1 ? "" : "s"})`);
-    for (const i of held) lines.push(nodeLine(nodes[i]!, resolve));
-  });
-
-  const loose = members(-1).filter((i) => nodes[i]!.type !== "group");
-  if (loose.length > 0) {
-    lines.push("", `## ${nodes.some((n) => n.type === "group") ? "Ungrouped" : "Nodes"} (${loose.length})`);
-    for (const i of loose) lines.push(nodeLine(nodes[i]!, resolve));
-  }
-
-  if (edges.length > 0) {
-    const byId = new Map(nodes.map((n) => [n.id, n] as const));
-    lines.push("", `## Edges (${edges.length})`);
-    for (const edge of edges) {
-      const from = byId.get(edge.fromNode);
-      const to = byId.get(edge.toNode);
-      const fromArrow = edge.fromEnd === "arrow";
-      const toArrow = edge.toEnd === undefined || edge.toEnd === "arrow";
-      const arrow = fromArrow && toArrow ? "<->" : toArrow ? "->" : fromArrow ? "<-" : "--";
-      const label = typeof edge.label === "string" && edge.label !== "" ? ` [${clip(edge.label, LABEL_CHARS)}]` : "";
-      lines.push(`- ${from ? nodeName(from, resolve) : edge.fromNode} ${arrow} ${to ? nodeName(to, resolve) : edge.toNode}${label}`);
-    }
-  }
-
-  return lines.join("\n");
 }

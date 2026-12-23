@@ -2,7 +2,7 @@
  * The rendered face of a `.base` file: tabs per view, a table or cards
  * layout, group headers and a summary row.
  *
- * Nothing is computed here. The Bun side runs the view (`baseView`) and this
+ * Nothing is computed here. The server runs the view (`baseView`) and this
  * only draws what came back, so the table a person sees is the one an agent
  * gets from `base_query`.
  */

@@ -1,5 +1,4 @@
-//! Merging our server entry into somebody else's config file
-//! (`src/bun/connect/merge.ts`).
+//! Merging our server entry into somebody else's config file.
 //!
 //! These files belong to other tools and usually contain settings the user
 //! spent time on. So every function here is a *merge*, never a rewrite: it adds

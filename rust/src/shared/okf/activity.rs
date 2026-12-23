@@ -1,5 +1,4 @@
-//! Activity summaries: log.md rows, regrouped so every line can be traced back
-//! (`src/shared/okf/activity.ts`).
+//! Activity summaries: log.md rows, regrouped so every line can be traced back.
 //!
 //! `audit_changes` answers "who changed what" as data. A summary answers it as
 //! a page a person can read and an agent can cite, built only from log rows:

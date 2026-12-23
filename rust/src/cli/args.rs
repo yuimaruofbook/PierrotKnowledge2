@@ -1,4 +1,4 @@
-//! Argument parsing for the `okf` CLI (`src/bun/cli/args.ts`).
+//! Argument parsing for the `okf` CLI.
 //!
 //! Deliberately small and dependency-free. The CLI's whole job is to hand a
 //! JSON object to the same tool dispatcher the MCP server uses, so the only

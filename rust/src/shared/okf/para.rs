@@ -1,4 +1,4 @@
-//! PARA: Projects, Areas, Resources, Archive (`src/shared/okf/para.ts`).
+//! PARA: Projects, Areas, Resources, Archive.
 //!
 //! The four classes are an explicit *priority order*, not just four boxes. The
 //! class is the *folder*, so archiving is a move a person can see and undo, and

@@ -1,13 +1,9 @@
 /**
- * Pure data types shared by the Bun main process and the webview.
- *
- * This module must stay dependency-free and side-effect-free: it is imported
- * by both bundles, and anything heavy here is paid for twice.
+ * Pure data types: what the server (`rust/src/shared/types.rs`) sends the page.
  */
 
-import type { ParaClass } from "./okf/para";
-
-export type { ParaClass };
+/** Projects, Areas, Resources, Archive: the folder a page is filed under. */
+export type ParaClass = "project" | "area" | "resource" | "archive";
 
 /** OKF v0.2 concept type. Free-form string; only "non-empty" is enforced. */
 export type ConceptType = string;
@@ -47,9 +43,6 @@ export interface VerifiedEntry {
 
 /** Lifecycle (OKF §5.4–5.5). */
 export type Status = "draft" | "stable" | "deprecated";
-
-/** Trust tier derived from `verified` (OKF §5.3). */
-export type TrustTier = "unverified" | "machine-confirmed" | "human-reviewed";
 
 /**
  * Concept frontmatter. `type` is the only required key (OKF §4.1 / §11);
@@ -153,14 +146,6 @@ export interface SearchHit {
   para: ParaClass;
 }
 
-/** A single retrievable section of a document. */
-export interface ChunkHit extends SearchHit {
-  /** `<docId>#<ord>` */
-  chunkId: string;
-  /** Full chunk text, for retrieval rather than display. */
-  text: string;
-}
-
 export interface SearchFilters {
   /** Restrict to one OKF `type`. */
   type?: string;
@@ -181,52 +166,6 @@ export interface SearchFilters {
 export interface TagCount {
   tag: string;
   count: number;
-}
-
-/** One passage in an assembled retrieval context. */
-export interface RetrievedPassage {
-  /** Citation anchor, e.g. `topics/note.md#setup`. */
-  anchor: string;
-  id: string;
-  path: string;
-  title: string;
-  type: string;
-  headingPath: string[];
-  text: string;
-  score: number;
-}
-
-/**
- * A file reached by following links from the retrieved ones: a pointer with
- * its one-line description, never a body.
- */
-export interface LinkedFile {
-  path: string;
-  id: string;
-  title: string;
-  type: string;
-  /** The file's own frontmatter description, when it has one. */
-  description?: string;
-  /** Links followed to get here (1 or 2). */
-  hops: number;
-  /** Path of the file whose link led here, so the chain can be walked back. */
-  from: string;
-}
-
-export interface RetrievalResult {
-  query: string;
-  passages: RetrievedPassage[];
-  /** Files reached by `link_depth`; absent when no link was followed. */
-  linked?: LinkedFile[];
-  /**
-   * Passage text (and linked descriptions) returned, in the budget's unit:
-   * characters, or estimated tokens when `budgetTokens` is set.
-   */
-  usedChars: number;
-  /** The token budget, when the caller budgeted in tokens. */
-  budgetTokens?: number;
-  /** True when the budget cut the result short. */
-  truncated: boolean;
 }
 
 export interface FileNode {
@@ -268,11 +207,16 @@ export interface WriteFileResult {
   warnings: string[];
 }
 
-export interface LogEntry {
-  /** ISO 8601 */
-  at: string;
-  actor: Actor;
-  action: string;
-  path: string;
-  note?: string;
+/** A skill reduced to what selection needs. This is the cheap surface. */
+export interface SkillSummary {
+  name: string;
+  /** Grouping folder, e.g. `ingest`. Empty when uncategorised. */
+  category: string;
+  para: ParaClass;
+  description: string;
+  tags: string[];
+  /** Rough cost of `skill_open` on this skill, so a budget can be planned. */
+  bodyTokens: number;
+  /** Extra files in the folder, relative to it. Not loaded until asked for. */
+  resources: string[];
 }

@@ -22,9 +22,8 @@ Hermes が `build\headless\okf-mcp.exe` を自分で spawn し、stdio 越しに
 RPC であって MCP ではないため、エージェントから呼べるものは何もありません。
 両者は**ファイルで出会います** — 同じ `Workspace`、同じ書き込み経路です。
 
-バイナリは `bun run build:headless` で作ります（`SETUP.bat -Connect` なら自動）。
-未ビルドだとエージェント設定は `bun run …/standalone.ts` にフォールバックし、
-エージェントホスト側の環境に Bun が無いと起動できません。
+バイナリはセットアップが入れます（Bun も Rust も不要）。エージェントへの登録は
+`SETUP.bat -Connect` か、接続パネルから行います。
 
 コマンドの先頭の `.\` は PowerShell では必須です（macOS / Linux では `./`）。
 デスクトップ版（独立ウィンドウ・常駐 633 MB）は 0.5.0 で廃止しました。

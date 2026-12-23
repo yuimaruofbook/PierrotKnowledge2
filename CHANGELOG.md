@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.12.0
+
+### One server
+
+The TypeScript server is gone. Since 0.7 there were two builds of the same
+server and command line, one in Rust and one on Bun, and every change had to be
+made twice. Setup, the launchers, the updater and agent connections now use the
+Rust programs only.
+
+- **Nothing you do changes**, unless you ran on Bun without the programs: they
+  are downloaded and verified the first time you start the application. Bundles
+  are not touched. Update with `UPDATE.bat` / `UPDATE.command` as usual.
+- **An agent registered with `bun run …/standalone.ts` keeps working** where Bun
+  is installed: that file now starts the Rust server. Registering again replaces
+  the entry.
+- **A platform with no published program needs `cargo`.** Setup used to fall
+  back to Bun there; now it builds from source if a Rust toolchain is installed.
+- `bun run okf`, `ui`, `mcp`, `headless`, `init-bundle` and `uninstall` are
+  removed; use `PierrotKnowledge2 <command>`. `bun run build:cli` and
+  `build:headless` both install the two programs. Bun is now only for building
+  and testing the page.
+
+### Fixes
+
+- **Skills, loops and `raw/` no longer slip into the concept list.** Reading or
+  writing `SKILL.md`, a loop or a file in `raw/` added it to `list_concepts`,
+  the conformance report and search until the bundle was reopened, so the
+  count was too high.
+
+### Tests
+
+- About 1,900 answers (MCP tools, commands, the page's requests) were recorded
+  from the TypeScript server before it was removed, and the Rust programs are
+  held to them. The page's requests had never been compared before.
+
 ## 0.11.0
 
 ### The link graph

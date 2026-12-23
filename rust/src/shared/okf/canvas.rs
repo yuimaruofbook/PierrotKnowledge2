@@ -5,8 +5,8 @@
 //! a compact text outline. A canvas is saved exactly as given, so unknown keys
 //! and the order of nodes and edges survive a round trip with Obsidian. Group
 //! membership is geometric and resolved with a total order, so groups that
-//! overlap or contain each other cannot form a cycle. Both builds must give the
-//! same errors and the same outline.
+//! overlap or contain each other cannot form a cycle. The page checks
+//! with its own copy, which must give the same errors.
 
 use crate::shared::js_compat::js_trim;
 use regex::Regex;

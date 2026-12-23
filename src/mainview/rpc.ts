@@ -1,15 +1,15 @@
 /**
- * Webview end of the RPC bridge.
+ * Page end of the RPC bridge.
  *
  * The view holds no filesystem capability of its own; every path it knows came
- * from the Bun side, and every mutation goes back through here.
+ * from the server, and every mutation goes back through here.
  *
  * One transport: a WebSocket to `okf ui`. There used to be two — the same
  * bundle also spoke an in-process bridge when it ran inside a packaged desktop
  * shell — but that shell is gone. It cost 633 MB resident against 135 MB for
  * the identical interface in a browser, and by the end its only exclusive
  * capability was a folder dialog the OS will open for any process that asks
- * (see `bun/platform.ts`).
+ * (see `rust/src/platform.rs`).
  */
 
 import type { BundleInfo } from "../shared/types";

@@ -1,5 +1,4 @@
-//! Where this app keeps small per-user files, and where it used to
-//! (`src/bun/app-paths.ts`).
+//! Where this app keeps small per-user files, and where it used to.
 //!
 //! The application data folder carries the app's display name, so renaming the
 //! app moves it. An existing install has a session and a registry of MCP

@@ -12,7 +12,7 @@
  * places meant neither screen ever showed the whole answer.
  */
 
-import type { SkillSummary } from "../../shared/okf/skill";
+import type { SkillSummary } from "../../shared/types";
 import { clear, el } from "../dom";
 
 export interface SkillsPanelOptions {

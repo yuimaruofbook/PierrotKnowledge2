@@ -50,9 +50,6 @@ bash SETUP.command
 macOS では隔離属性（`com.apple.quarantine`）も解除するので、**次回からは
 ダブルクリックでも起動できます。**
 
-以前は「Bun を入れてから `bun install && bun run setup:unix`」と案内して
-いましたが、Bun を入れるのが setup の仕事なので手順が循環していました。
-
 `--connect` を付けるとエージェント各ツールへの登録まで行います
 （Windows の `SETUP.bat -Connect` と同じ）。
 
@@ -90,9 +87,8 @@ bash UNINSTALL.command --apply  # 確認なしで実行する
 は入らないので、Finder から起動した Claude Desktop などは MCP サーバーを
 起動できず、しかも理由は表示されませんでした。
 
-アプリ本体と同じ経路（`serverSpecFor`）で生成するようにしました。
-ビルド済みのヘッドレスバイナリがあればそれを、無ければ **Bun の絶対パス**を
-書きます。
+アプリ本体と同じ経路（`server_spec_for`）で生成し、実行ファイルの
+**絶対パス**を書くようにしました（0.12.0 からは Bun 自体を使いません）。
 
 ### 4. 更新の展開が `unzip` に依存していた
 
@@ -113,7 +109,7 @@ bash UNINSTALL.command --apply  # 確認なしで実行する
 
 ### 共通で動くはずのもの
 
-`ui`・ヘッドレス・CLI は Bun と標準ライブラリだけで動き、パス処理・
+`ui`・ヘッドレス・CLI は自己完結の実行ファイルで、パス処理・
 アプリデータの場所・ブラウザ起動はいずれも 3 環境で分岐済みです。
 **Web UI 方式（`./PierrotKnowledge2 ui`）を勧めます** — 依存が最も少ないためです。
 

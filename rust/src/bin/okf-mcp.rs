@@ -1,4 +1,4 @@
-//! Headless MCP server (`src/bun/mcp/standalone.ts`).
+//! Headless MCP server.
 //!
 //!   OKF_BUNDLE=/path/to/bundle okf-mcp
 //!   okf-mcp /path/to/bundle

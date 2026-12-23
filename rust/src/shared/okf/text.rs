@@ -1,4 +1,4 @@
-//! Text normalisation for search (`src/shared/okf/text.ts`).
+//! Text normalisation for search.
 //!
 //! SQLite's `unicode61` tokenizer cannot segment Japanese and `trigram` cannot
 //! match anything shorter than three characters, so CJK runs are expanded into

@@ -1,17 +1,16 @@
 /**
- * Typed RPC contract between the Bun main process and the webview.
+ * Typed RPC contract between the server (`rust/src/rpc.rs`) and the page.
  *
  * Each side declares the `requests` it *handles* and the `messages` it
  * *receives*. Requests are request/response; messages are fire-and-forget
  * pushes.
  *
- * All filesystem authority lives on the Bun side — the webview holds no paths
+ * All filesystem authority lives in the server — the page holds no paths
  * it did not receive from here, and never touches disk itself.
  */
 
 import type { McpToolDefinition, ServerStatus } from "./mcp-types";
 import type { BulkConnectOutcome } from "./connect-types";
-import type { SkillSummary } from "./okf/skill";
 import type { BaseViewResponse } from "./okf/base";
 import type { AgentRunResult, AgentStep } from "./agent-types";
 import type {
@@ -21,6 +20,7 @@ import type {
   ReadFileResult,
   SearchFilters,
   SearchHit,
+  SkillSummary,
   TagCount,
   WriteFileResult,
 } from "./types";
@@ -73,9 +73,18 @@ export interface CreateDirectoryParams {
   path: string;
 }
 
+/**
+ * Largest file that may be captured through a drop, in bytes.
+ *
+ * The limit is the transport, not the disk: the content crosses the RPC socket
+ * as one JSON message, so a dropped video would stall the connection the whole
+ * UI runs on. The server holds the same limit.
+ */
+export const MAX_CAPTURE_BYTES = 8 * 1024 * 1024;
+
 /** One file dropped onto the window, already decoded as text by the view. */
 export interface CapturedFile {
-  /** The name it had outside; treated as untrusted (see `okf/capture.ts`). */
+  /** The name it had outside; the server treats it as untrusted. */
   name: string;
   content: string;
 }
@@ -99,7 +108,7 @@ export interface ResolveLinkParams {
   target: string;
 }
 
-/** Bun → webview push payloads. */
+/** Server → page push payloads. */
 export interface FileChangedMessage {
   /** Bundle-relative paths that changed on disk outside the editor. */
   paths: string[];

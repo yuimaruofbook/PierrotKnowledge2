@@ -1,4 +1,4 @@
-//! Naming files captured from outside the bundle (`src/shared/okf/capture.ts`).
+//! Naming files captured from outside the bundle.
 //!
 //! Dropping a file onto the window takes what is already on disk (a saved page,
 //! an export, a transcript) into `raw/`. The name is the untrusted part: it

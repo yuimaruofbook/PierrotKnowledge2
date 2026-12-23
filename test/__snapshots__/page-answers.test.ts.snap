@@ -1,0 +1,4813 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`the page's server files, concepts, search and the index 1`] = `
+"{
+  "getBundleInfo": {}
+}
+{
+  "conceptCount": 2,
+  "hasAgentsMd": true,
+  "hasIndex": true,
+  "hasLog": true,
+  "hasRaw": true,
+  "nonConformantCount": 0,
+  "root": "<BUNDLE>",
+  "warnings": [],
+  "wikiDir": "wiki"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 2`] = `
+"{
+  "restoreSession": {}
+}
+{
+  "editorWidth": 100,
+  "info": {
+    "conceptCount": 2,
+    "hasAgentsMd": true,
+    "hasIndex": true,
+    "hasLog": true,
+    "hasRaw": true,
+    "nonConformantCount": 0,
+    "root": "<BUNDLE>",
+    "warnings": [],
+    "wikiDir": "wiki"
+  },
+  "lastFile": null
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 3`] = `
+"{
+  "listDir": {}
+}
+[
+  {
+    "layer": "raw",
+    "name": "raw",
+    "path": "raw",
+    "type": "dir"
+  },
+  {
+    "layer": "wiki",
+    "name": "wiki",
+    "path": "wiki",
+    "type": "dir"
+  },
+  {
+    "name": "human.md",
+    "path": "human.md",
+    "type": "file"
+  },
+  {
+    "name": "MAP.md",
+    "path": "MAP.md",
+    "type": "file"
+  },
+  {
+    "name": "SYSTEMMAP.md",
+    "path": "SYSTEMMAP.md",
+    "type": "file"
+  },
+  {
+    "name": "Task.md",
+    "path": "Task.md",
+    "type": "file"
+  }
+]"
+`;
+
+exports[`the page's server files, concepts, search and the index 4`] = `
+"{
+  "listDir": {
+    "path": "wiki",
+    "recursive": true
+  }
+}
+[
+  {
+    "children": [],
+    "layer": "wiki",
+    "name": "1-projects",
+    "path": "wiki/1-projects",
+    "type": "dir"
+  },
+  {
+    "children": [],
+    "layer": "wiki",
+    "name": "2-areas",
+    "path": "wiki/2-areas",
+    "type": "dir"
+  },
+  {
+    "children": [],
+    "layer": "wiki",
+    "name": "3-resources",
+    "path": "wiki/3-resources",
+    "type": "dir"
+  },
+  {
+    "children": [],
+    "layer": "wiki",
+    "name": "4-archive",
+    "path": "wiki/4-archive",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "layer": "wiki",
+        "name": "index.md",
+        "path": "wiki/activity/index.md",
+        "type": "file"
+      }
+    ],
+    "layer": "wiki",
+    "name": "activity",
+    "path": "wiki/activity",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "layer": "wiki",
+        "name": "index.md",
+        "path": "wiki/bases/index.md",
+        "type": "file"
+      },
+      {
+        "layer": "wiki",
+        "name": "products-and-dead.base",
+        "path": "wiki/bases/products-and-dead.base",
+        "type": "file"
+      }
+    ],
+    "layer": "wiki",
+    "name": "bases",
+    "path": "wiki/bases",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "index.md",
+            "path": "wiki/graph/canvases/index.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "canvases",
+        "path": "wiki/graph/canvases",
+        "type": "dir"
+      },
+      {
+        "layer": "wiki",
+        "name": "index.md",
+        "path": "wiki/graph/index.md",
+        "type": "file"
+      },
+      {
+        "layer": "wiki",
+        "name": "schema.md",
+        "path": "wiki/graph/schema.md",
+        "type": "file"
+      }
+    ],
+    "layer": "wiki",
+    "name": "graph",
+    "path": "wiki/graph",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "layer": "wiki",
+        "name": "index.md",
+        "path": "wiki/knowhow/index.md",
+        "type": "file"
+      }
+    ],
+    "layer": "wiki",
+    "name": "knowhow",
+    "path": "wiki/knowhow",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "layer": "wiki",
+        "name": "ingest-notes.md",
+        "path": "wiki/loops/ingest-notes.md",
+        "type": "file"
+      },
+      {
+        "layer": "wiki",
+        "name": "README.md",
+        "path": "wiki/loops/README.md",
+        "type": "file"
+      },
+      {
+        "layer": "wiki",
+        "name": "weekly-lint.md",
+        "path": "wiki/loops/weekly-lint.md",
+        "type": "file"
+      }
+    ],
+    "layer": "wiki",
+    "name": "loops",
+    "path": "wiki/loops",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "layer": "wiki",
+                "name": "reference.md",
+                "path": "wiki/skills/ingest/okf-ingest/reference.md",
+                "type": "file"
+              },
+              {
+                "layer": "wiki",
+                "name": "SKILL.md",
+                "path": "wiki/skills/ingest/okf-ingest/SKILL.md",
+                "type": "file"
+              }
+            ],
+            "layer": "wiki",
+            "name": "okf-ingest",
+            "path": "wiki/skills/ingest/okf-ingest",
+            "type": "dir"
+          }
+        ],
+        "layer": "wiki",
+        "name": "ingest",
+        "path": "wiki/skills/ingest",
+        "type": "dir"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "layer": "wiki",
+                "name": "SKILL.md",
+                "path": "wiki/skills/quality/wiki-lint/SKILL.md",
+                "type": "file"
+              }
+            ],
+            "layer": "wiki",
+            "name": "wiki-lint",
+            "path": "wiki/skills/quality/wiki-lint",
+            "type": "dir"
+          }
+        ],
+        "layer": "wiki",
+        "name": "quality",
+        "path": "wiki/skills
+… 5112 characters, sha256 cb46bcf3f7ed82971549b487c3f7d421ce6377282d0c6f6c27cd4b57168f3483"
+`;
+
+exports[`the page's server files, concepts, search and the index 5`] = `
+"{
+  "listDir": {
+    "path": "../.."
+  }
+}
+{
+  "error": "バンドルの外を指すパスです: ../.."
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 6`] = `
+"{
+  "readFile": {
+    "path": "wiki/hello.md"
+  }
+}
+{
+  "backlinks": [],
+  "concept": {
+    "body": "# ようこそ\\n\\nこれは OKF v0.2 に準拠した最小の概念ドキュメントです。上の \`---\` で挟まれた\\n部分が YAML frontmatter で、**必須の項目は \`type\` ひとつだけ**です。\\n\\n## 3 つの層\\n\\n- \`raw/\` — 元資料を置く場所。**書き換えません**（アプリが拒否します）\\n- \`wiki/\` — 知識の正本。人間と AI が対等に読み書きします。このファイルもここ\\n- \`.rag/\` — 検索インデックス。アプリが自動生成するので、触る必要はありません\\n\\n## リンクの書き方\\n\\n関係は普通の Markdown リンクで表します: [索引](./index.md)\\n\\nウィキ記法も同じ概念 ID に解決されるので、\`[[hello]]\` と書けばバンドルの\\nどこからでもこのページを指せます。\\n\\nまだ書いていないページへのリンクも書いて構いません。未解決のリンクは\\n**これから書くべき知識**として一覧に出ます。\\n\\n## 次にすること\\n\\n1. このページを自由に書き換えてください（自動保存されます）\\n2. \`Ctrl+P\` でノートを検索、\`Ctrl+K\` で全文検索\\n3. サイドバーを右クリックして新しいページを作成\\n4. 詳しい使い方は同梱の \`AGENTS.md\` と、リポジトリの \`docs/ja/\` を参照\\n",
+    "frontmatter": {
+      "description": "このバンドルの最初の概念ページ",
+      "status": "stable",
+      "tags": [
+        "はじめに"
+      ],
+      "title": "ようこそ",
+      "type": "Note"
+    },
+    "id": "hello",
+    "links": [
+      {
+        "kind": "markdown",
+        "label": "索引",
+        "resolved": null,
+        "target": "./index.md"
+      }
+    ],
+    "mtimeMs": <N>,
+    "path": "<BUNDLE>\\\\wiki\\\\hello.md",
+    "relPath": "wiki/hello.md"
+  },
+  "content": "---\\ntype: Note\\ntitle: ようこそ\\ndescription: このバンドルの最初の概念ページ\\ntags: [はじめに]\\nstatus: stable\\n---\\n\\n# ようこそ\\n\\nこれは OKF v0.2 に準拠した最小の概念ドキュメントです。上の \`---\` で挟まれた\\n部分が YAML frontmatter で、**必須の項目は \`type\` ひとつだけ**です。\\n\\n## 3 つの層\\n\\n- \`raw/\` — 元資料を置く場所。**書き換えません**（アプリが拒否します）\\n- \`wiki/\` — 知識の正本。人間と AI が対等に読み書きします。このファイルもここ\\n- \`.rag/\` — 検索インデックス。アプリが自動生成するので、触る必要はありません\\n\\n## リンクの書き方\\n\\n関係は普通の Markdown リンクで表します: [索引](./index.md)\\n\\nウィキ記法も同じ概念 ID に解決されるので、\`[[hello]]\` と書けばバンドルの\\nどこからでもこのページを指せます。\\n\\nまだ書いていないページへのリンクも書いて構いません。未解決のリンクは\\n**これから書くべき知識**として一覧に出ます。\\n\\n## 次にすること\\n\\n1. このページを自由に書き換えてください（自動保存されます）\\n2. \`Ctrl+P\` でノートを検索、\`Ctrl+K\` で全文検索\\n3. サイドバーを右クリックして新しいページを作成\\n4. 詳しい使い方は同梱の \`AGENTS.md\` と、リポジトリの \`docs/ja/\` を参照\\n",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 7`] = `
+"{
+  "readFile": {
+    "path": "wiki/nope.md"
+  }
+}
+{
+  "error": "ENOENT: no such file or directory, open '<BUNDLE>\\\\wiki\\\\nope.md'"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 8`] = `
+"{
+  "readFile": {
+    "path": "../secret"
+  }
+}
+{
+  "error": "バンドルの外を指すパスです: ../secret"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 9`] = `
+"{
+  "createConcept": {
+    "body": "日本語の検索。[[beta]] と [[nowhere]]。",
+    "description": "最初の概念",
+    "path": "wiki/alpha.md",
+    "tags": [
+      "page"
+    ],
+    "title": "Alpha",
+    "type": "Concept"
+  }
+}
+{
+  "mtimeMs": <N>,
+  "ok": true,
+  "warnings": []
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 10`] = `
+"{
+  "createConcept": {
+    "path": "wiki/alpha.md",
+    "type": "Concept"
+  }
+}
+{
+  "mtimeMs": <N>,
+  "ok": true,
+  "warnings": []
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 11`] = `
+"{
+  "createConcept": {
+    "path": "wiki/bare.md",
+    "type": "Entity"
+  }
+}
+{
+  "mtimeMs": <N>,
+  "ok": true,
+  "warnings": []
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 12`] = `
+"{
+  "writeFile": {
+    "content": "---\\ntype: Concept\\ntitle: Beta\\ntags: [DEAD]\\n---\\n\\n# Beta\\n\\n検索できる。\\n",
+    "path": "wiki/beta.md"
+  }
+}
+{
+  "mtimeMs": <N>,
+  "ok": true,
+  "warnings": []
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 13`] = `
+"{
+  "writeFile": {
+    "content": "a person may write here\\n",
+    "log": false,
+    "path": "raw/mine.md"
+  }
+}
+{
+  "mtimeMs": <N>,
+  "ok": true,
+  "warnings": [
+    "YAML frontmatter がありません"
+  ]
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 14`] = `
+"{
+  "writeFile": {
+    "content": "x",
+    "path": ".rag/x"
+  }
+}
+{
+  "mtimeMs": <N>,
+  "ok": true,
+  "warnings": [
+    "YAML frontmatter がありません"
+  ]
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 15`] = `
+"{
+  "readFile": {
+    "path": "wiki/alpha.md"
+  }
+}
+{
+  "backlinks": [],
+  "concept": {
+    "body": "",
+    "frontmatter": {
+      "generated": {
+        "at": "<TIME>",
+        "by": "human:local"
+      },
+      "status": "draft",
+      "type": "Concept"
+    },
+    "id": "alpha",
+    "links": [],
+    "mtimeMs": <N>,
+    "path": "<BUNDLE>\\\\wiki\\\\alpha.md",
+    "relPath": "wiki/alpha.md"
+  },
+  "content": "---\\ntype: Concept\\nstatus: draft\\ngenerated:\\n  by: human:local\\n  at: <TIME>\\n---\\n\\n",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 16`] = `
+"{
+  "search": {
+    "query": "検索"
+  }
+}
+[
+  {
+    "headingPath": [
+      "Beta"
+    ],
+    "id": "beta",
+    "para": "resource",
+    "path": "wiki/beta.md",
+    "score": 0.7256863325315729,
+    "snippet": "<mark>検索</mark>できる。",
+    "title": "Beta",
+    "type": "Concept"
+  },
+  {
+    "headingPath": [
+      "ようこそ",
+      "次にすること"
+    ],
+    "id": "hello",
+    "para": "resource",
+    "path": "wiki/hello.md",
+    "score": 0.5507099576066968,
+    "snippet": "1. このページを自由に書き換えてください（自動保存されます） 2. \`Ctrl+P\` でノートを<mark>検索</mark>、\`Ctrl+K\` で全文<mark>検索</mark> 3. サイドバーを右クリックして新しいページを作成 4. 詳しい使い方は同梱の \`AGENTS.md\` と、リポジトリの \`docs/ja/\` を参照",
+    "title": "ようこそ",
+    "type": "Note"
+  }
+]"
+`;
+
+exports[`the page's server files, concepts, search and the index 17`] = `
+"{
+  "search": {
+    "limit": 1,
+    "pathPrefix": "wiki/",
+    "query": "検索",
+    "tags": [
+      "page"
+    ],
+    "type": "Concept"
+  }
+}
+[]"
+`;
+
+exports[`the page's server files, concepts, search and the index 18`] = `
+"{
+  "search": {
+    "query": ""
+  }
+}
+[]"
+`;
+
+exports[`the page's server files, concepts, search and the index 19`] = `
+"{
+  "resolveLink": {
+    "from": "wiki/alpha.md",
+    "target": "beta"
+  }
+}
+"beta""
+`;
+
+exports[`the page's server files, concepts, search and the index 20`] = `
+"{
+  "resolveLink": {
+    "from": "wiki/alpha.md",
+    "target": "nowhere"
+  }
+}
+null"
+`;
+
+exports[`the page's server files, concepts, search and the index 21`] = `
+"{
+  "listConcepts": {}
+}
+[
+  {
+    "id": "alpha",
+    "path": "wiki/alpha.md",
+    "title": "alpha",
+    "type": "Concept"
+  },
+  {
+    "id": "bare",
+    "path": "wiki/bare.md",
+    "title": "bare",
+    "type": "Entity"
+  },
+  {
+    "id": "beta",
+    "lifecycle": "dead",
+    "path": "wiki/beta.md",
+    "title": "Beta",
+    "type": "Concept"
+  },
+  {
+    "id": "graph/schema",
+    "path": "wiki/graph/schema.md",
+    "title": "グラフスキーマ",
+    "type": "GraphSchema"
+  },
+  {
+    "id": "hello",
+    "path": "wiki/hello.md",
+    "title": "ようこそ",
+    "type": "Note"
+  }
+]"
+`;
+
+exports[`the page's server files, concepts, search and the index 22`] = `
+"{
+  "listTags": {}
+}
+{
+  "tags": [
+    {
+      "count": 1,
+      "tag": "DEAD"
+    },
+    {
+      "count": 1,
+      "tag": "graph"
+    },
+    {
+      "count": 1,
+      "tag": "はじめに"
+    }
+  ],
+  "types": [
+    {
+      "count": 2,
+      "tag": "Concept"
+    },
+    {
+      "count": 1,
+      "tag": "Entity"
+    },
+    {
+      "count": 1,
+      "tag": "GraphSchema"
+    },
+    {
+      "count": 1,
+      "tag": "Note"
+    }
+  ]
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 23`] = `
+"{
+  "unresolvedLinks": {}
+}
+[]"
+`;
+
+exports[`the page's server files, concepts, search and the index 24`] = `
+"{
+  "createDirectory": {
+    "path": "wiki/empty"
+  }
+}
+null"
+`;
+
+exports[`the page's server files, concepts, search and the index 25`] = `
+"{
+  "createDirectory": {
+    "path": "../out"
+  }
+}
+{
+  "error": "バンドルの外を指すパスです: ../out"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 26`] = `
+"{
+  "movePath": {
+    "from": "wiki/beta.md",
+    "to": "wiki/topic/beta.md"
+  }
+}
+{
+  "danglingRelations": [],
+  "linkCount": 0,
+  "moved": "wiki/topic/beta.md",
+  "updated": []
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 27`] = `
+"{
+  "movePath": {
+    "from": "wiki/nope.md",
+    "to": "wiki/x.md"
+  }
+}
+{
+  "error": "見つかりません: wiki/nope.md"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 28`] = `
+"{
+  "readFile": {
+    "path": "wiki/alpha.md"
+  }
+}
+{
+  "backlinks": [],
+  "concept": {
+    "body": "",
+    "frontmatter": {
+      "generated": {
+        "at": "<TIME>",
+        "by": "human:local"
+      },
+      "status": "draft",
+      "type": "Concept"
+    },
+    "id": "alpha",
+    "links": [],
+    "mtimeMs": <N>,
+    "path": "<BUNDLE>\\\\wiki\\\\alpha.md",
+    "relPath": "wiki/alpha.md"
+  },
+  "content": "---\\ntype: Concept\\nstatus: draft\\ngenerated:\\n  by: human:local\\n  at: <TIME>\\n---\\n\\n",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 29`] = `
+"{
+  "promotePath": {
+    "from": "raw/mine.md",
+    "to": "wiki/mine.md"
+  }
+}
+{
+  "kept": true,
+  "promoted": "wiki/mine.md",
+  "source": "raw/mine.md"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 30`] = `
+"{
+  "promotePath": {
+    "from": "wiki/bare.md",
+    "to": "wiki/y.md"
+  }
+}
+{
+  "error": "raw/ の中のファイルだけが引き上げの対象です: wiki/bare.md"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 31`] = `
+"{
+  "captureFiles": {
+    "files": [
+      {
+        "content": "x",
+        "name": "../..\\\\evil:name?.md"
+      },
+      {
+        "content": "y",
+        "name": ".hidden"
+      },
+      {
+        "content": "<p>z</p>",
+        "name": "page.html"
+      }
+    ]
+  }
+}
+{
+  "paths": [
+    "raw/evilname.md",
+    "raw/hidden",
+    "raw/page.html"
+  ]
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 32`] = `
+"{
+  "captureFiles": {
+    "files": [
+      {
+        "content": "again",
+        "name": "page.html"
+      }
+    ]
+  }
+}
+{
+  "paths": [
+    "raw/page-2.html"
+  ]
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 33`] = `
+"{
+  "captureFiles": {
+    "files": [
+      {
+        "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+… 9000112 characters, sha256 a037a7cbbfc10d59be12712224747cb9c76616db091a8a323d1501c3ab404fe6
+{
+  "error": "big.md は大きすぎます（上限 8 MB）"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 34`] = `
+"{
+  "deletePath": {
+    "path": "wiki/topic/beta.md"
+  }
+}
+{
+  "brokenLinksFrom": [],
+  "deleted": "wiki/topic/beta.md"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 35`] = `
+"{
+  "deletePath": {
+    "path": "wiki/nope.md"
+  }
+}
+{
+  "error": "見つかりません: wiki/nope.md"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 36`] = `
+"{
+  "openDaily": {}
+}
+{
+  "created": true,
+  "path": "wiki/daily/<TODAY>.md"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 37`] = `
+"{
+  "openDaily": {}
+}
+{
+  "created": false,
+  "path": "wiki/daily/<TODAY>.md"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 38`] = `
+"{
+  "rebuildIndex": {}
+}
+{
+  "rows": 6
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 39`] = `
+"{
+  "rebuildRag": {}
+}
+{
+  "indexed": 6
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 40`] = `
+"{
+  "checkConformance": {}
+}
+[
+  {
+    "errors": [
+      "YAML frontmatter がありません"
+    ],
+    "path": "wiki/mine.md"
+  }
+]"
+`;
+
+exports[`the page's server files, concepts, search and the index 41`] = `
+"{
+  "openExternal": {
+    "url": "file:///etc/passwd"
+  }
+}
+false"
+`;
+
+exports[`the page's server files, concepts, search and the index 42`] = `
+"{
+  "openExternal": {
+    "url": "javascript:alert(1)"
+  }
+}
+false"
+`;
+
+exports[`the page's server files, concepts, search and the index 43`] = `
+"{
+  "noSuchMethod": {}
+}
+{
+  "error": "unknown method: noSuchMethod"
+}"
+`;
+
+exports[`the page's server files, concepts, search and the index 44`] = `
+"{
+  "listDir": {
+    "path": "",
+    "recursive": true
+  }
+}
+[
+  {
+    "children": [
+      {
+        "layer": "raw",
+        "name": "evilname.md",
+        "path": "raw/evilname.md",
+        "type": "file"
+      },
+      {
+        "layer": "raw",
+        "name": "hidden",
+        "path": "raw/hidden",
+        "type": "file"
+      },
+      {
+        "layer": "raw",
+        "name": "mine.md",
+        "path": "raw/mine.md",
+        "type": "file"
+      },
+      {
+        "layer": "raw",
+        "name": "page-2.html",
+        "path": "raw/page-2.html",
+        "type": "file"
+      },
+      {
+        "layer": "raw",
+        "name": "page.html",
+        "path": "raw/page.html",
+        "type": "file"
+      },
+      {
+        "layer": "raw",
+        "name": "README.md",
+        "path": "raw/README.md",
+        "type": "file"
+      }
+    ],
+    "layer": "raw",
+    "name": "raw",
+    "path": "raw",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "children": [],
+        "layer": "wiki",
+        "name": "1-projects",
+        "path": "wiki/1-projects",
+        "type": "dir"
+      },
+      {
+        "children": [],
+        "layer": "wiki",
+        "name": "2-areas",
+        "path": "wiki/2-areas",
+        "type": "dir"
+      },
+      {
+        "children": [],
+        "layer": "wiki",
+        "name": "3-resources",
+        "path": "wiki/3-resources",
+        "type": "dir"
+      },
+      {
+        "children": [],
+        "layer": "wiki",
+        "name": "4-archive",
+        "path": "wiki/4-archive",
+        "type": "dir"
+      },
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "index.md",
+            "path": "wiki/activity/index.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "activity",
+        "path": "wiki/activity",
+        "type": "dir"
+      },
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "index.md",
+            "path": "wiki/bases/index.md",
+            "type": "file"
+          },
+          {
+            "layer": "wiki",
+            "name": "products-and-dead.base",
+            "path": "wiki/bases/products-and-dead.base",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "bases",
+        "path": "wiki/bases",
+        "type": "dir"
+      },
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "<TODAY>.md",
+            "path": "wiki/daily/<TODAY>.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "daily",
+        "path": "wiki/daily",
+        "type": "dir"
+      },
+      {
+        "children": [],
+        "layer": "wiki",
+        "name": "empty",
+        "path": "wiki/empty",
+        "type": "dir"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "layer": "wiki",
+                "name": "index.md",
+                "path": "wiki/graph/canvases/index.md",
+                "type": "file"
+              }
+            ],
+            "layer": "wiki",
+            "name": "canvases",
+            "path": "wiki/graph/canvases",
+            "type": "dir"
+          },
+          {
+            "layer": "wiki",
+            "name": "index.md",
+            "path": "wiki/graph/index.md",
+            "type": "file"
+          },
+          {
+            "layer": "wiki",
+            "name": "schema.md",
+            "path": "wiki/graph/schema.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "graph",
+        "path": "wiki/graph",
+        "type": "dir"
+      },
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "index.md",
+            "path": "wiki/knowhow/index.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "knowhow",
+        "path": "wiki/knowhow",
+        "type": "dir"
+      },
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "
+… 8324 characters, sha256 5f10a47d13441925341f52d03d912e220e0f2d4b91dd81bcbf34abe462e2b971"
+`;
+
+exports[`the page's server files, concepts, search and the index 45`] = `
+"{
+  "readFile": {
+    "path": "wiki/log.md"
+  }
+}
+{
+  "backlinks": [],
+  "content": "# Log\\n## <TODAY>\\n\\n* **Creation**: \`wiki/daily/<TODAY>.md\` by human:local.\\n* **Deletion**: \`wiki/topic/beta.md\` by human:local.\\n* **Creation**: \`raw/page-2.html\` by human:local. dropped in\\n* **Creation**: \`raw/page.html\` by human:local. dropped in\\n* **Creation**: \`raw/hidden\` by human:local. dropped in\\n* **Creation**: \`raw/evilname.md\` by human:local. dropped in\\n* **Update**: \`wiki/mine.md\` by human:local. from raw/mine.md\\n* **Move**: \`wiki/beta.md → wiki/topic/beta.md\` by human:local.\\n* **Update**: \`.rag/x\` by human:local.\\n* **Update**: \`wiki/beta.md\` by human:local.\\n* **Creation**: \`wiki/bare.md\` by human:local.\\n* **Creation**: \`wiki/alpha.md\` by human:local.\\n* **Creation**: \`wiki/alpha.md\` by human:local.\\n",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server bases and canvases 1`] = `
+"{
+  "baseView": {
+    "path": "wiki/bases/products-and-dead.base"
+  }
+}
+{
+  "result": {
+    "columns": [
+      {
+        "id": "note.title",
+        "name": "Title"
+      },
+      {
+        "id": "formula.Status",
+        "name": "Status"
+      },
+      {
+        "id": "note.type",
+        "name": "type"
+      },
+      {
+        "id": "file.mtime",
+        "name": "file.mtime"
+      }
+    ],
+    "groups": [],
+    "shown": 0,
+    "summaries": [
+      {
+        "column": "note.title",
+        "summary": "Count",
+        "value": 0
+      }
+    ],
+    "total": 0,
+    "type": "table",
+    "view": "Products and DEAD by PARA"
+  },
+  "views": [
+    {
+      "name": "Products and DEAD by PARA",
+      "type": "table"
+    },
+    {
+      "name": "Products",
+      "type": "cards"
+    }
+  ]
+}"
+`;
+
+exports[`the page's server bases and canvases 2`] = `
+"{
+  "baseView": {
+    "path": "wiki/bases/products-and-dead.base",
+    "view": "nope"
+  }
+}
+{
+  "error": "view 'nope' not found; available: Products and DEAD by PARA, Products",
+  "views": [
+    {
+      "name": "Products and DEAD by PARA",
+      "type": "table"
+    },
+    {
+      "name": "Products",
+      "type": "cards"
+    }
+  ]
+}"
+`;
+
+exports[`the page's server bases and canvases 3`] = `
+"{
+  "baseView": {
+    "path": "wiki/nope.base"
+  }
+}
+{
+  "error": "wiki/nope.base not found",
+  "views": []
+}"
+`;
+
+exports[`the page's server bases and canvases 4`] = `
+"{
+  "newCanvas": {}
+}
+{
+  "path": "wiki/graph/canvases/新しいキャンバス.canvas"
+}"
+`;
+
+exports[`the page's server bases and canvases 5`] = `
+"{
+  "newCanvas": {
+    "name": "a/b:c.canvas"
+  }
+}
+{
+  "path": "wiki/graph/canvases/a-b-c.canvas"
+}"
+`;
+
+exports[`the page's server bases and canvases 6`] = `
+"{
+  "newCanvas": {
+    "name": "a/b:c"
+  }
+}
+{
+  "path": "wiki/graph/canvases/a-b-c-2.canvas"
+}"
+`;
+
+exports[`the page's server bases and canvases 7`] = `
+"{
+  "canvasFromLinks": {
+    "depth": 1,
+    "root": "alpha"
+  }
+}
+{
+  "concepts": 1,
+  "edges": 0,
+  "path": "wiki/graph/canvases/alpha-relations.canvas",
+  "truncated": false
+}"
+`;
+
+exports[`the page's server bases and canvases 8`] = `
+"{
+  "canvasFromLinks": {
+    "depth": 2,
+    "groupByPara": true,
+    "includeDead": true,
+    "root": "alpha"
+  }
+}
+{
+  "concepts": 1,
+  "edges": 0,
+  "path": "wiki/graph/canvases/alpha-relations-2.canvas",
+  "truncated": false
+}"
+`;
+
+exports[`the page's server bases and canvases 9`] = `
+"{
+  "canvasFromLinks": {
+    "depth": 1,
+    "root": "nope"
+  }
+}
+{
+  "error": "No concept matches root: nope"
+}"
+`;
+
+exports[`the page's server bases and canvases 10`] = `
+"{
+  "readFile": {
+    "path": "wiki/graph/canvases/alpha-relations.canvas"
+  }
+}
+{
+  "backlinks": [],
+  "content": "{\\n\\t\\"nodes\\":[\\n\\t\\t{\\"id\\":\\"16cee08bfff6c1ed\\",\\"type\\":\\"file\\",\\"file\\":\\"wiki/alpha.md\\",\\"x\\":0,\\"y\\":0,\\"width\\":280,\\"height\\":96,\\"color\\":\\"4\\"}\\n\\t],\\n\\t\\"edges\\":[]\\n}",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server skills 1`] = `
+"{
+  "listSkills": {}
+}
+[
+  {
+    "bodyTokens": 674,
+    "category": "ingest",
+    "description": "raw/ に置いた資料を wiki/ の概念ページに整理する手順。議事録・エクスポート・書き起こし・PDF を取り込むとき、または「取り込んで」「整理して」と頼まれたときに使う。",
+    "name": "okf-ingest",
+    "para": "resource",
+    "resources": [
+      "reference.md"
+    ],
+    "tags": [
+      "ingest",
+      "workflow"
+    ]
+  },
+  {
+    "bodyTokens": 642,
+    "category": "quality",
+    "description": "知識ベースの健全性を点検して直す手順。OKF 非準拠・未解決リンク・重複ページ・索引のずれを扱う。「整理して」「点検して」「準拠しているか確認して」と頼まれたときに使う。",
+    "name": "wiki-lint",
+    "para": "resource",
+    "resources": [],
+    "tags": [
+      "quality",
+      "workflow"
+    ]
+  },
+  {
+    "bodyTokens": 599,
+    "category": "query",
+    "description": "この知識ベースの内容から質問に答える手順。出典付きで答える必要があるとき、「〜について教えて」「〜はどうなっている」と聞かれたときに使う。",
+    "name": "wiki-answer",
+    "para": "resource",
+    "resources": [],
+    "tags": [
+      "query",
+      "rag"
+    ]
+  }
+]"
+`;
+
+exports[`the page's server skills 2`] = `
+"{
+  "listSkillCategories": {}
+}
+[
+  "ingest",
+  "quality",
+  "query"
+]"
+`;
+
+exports[`the page's server skills 3`] = `
+"{
+  "findSkill": {
+    "task": "資料を取り込みたい"
+  }
+}
+{
+  "confidence": "high",
+  "ranked": [
+    {
+      "description": "raw/ に置いた資料を wiki/ の概念ページに整理する手順。議事録・エクスポート・書き起こし・PDF を取り込むとき、または「取り込んで」「整理して」と頼まれたときに使う。",
+      "matched": [
+        "資料",
+        "取り",
+        "り込",
+        "込み",
+        "料を",
+        "を取"
+      ],
+      "name": "okf-ingest",
+      "score": 4.07
+    }
+  ],
+  "topTokens": 674
+}"
+`;
+
+exports[`the page's server skills 4`] = `
+"{
+  "findSkill": {
+    "limit": 1,
+    "task": "lint"
+  }
+}
+{
+  "confidence": "high",
+  "ranked": [
+    {
+      "description": "知識ベースの健全性を点検して直す手順。OKF 非準拠・未解決リンク・重複ページ・索引のずれを扱う。「整理して」「点検して」「準拠しているか確認して」と頼まれたときに使う。",
+      "matched": [
+        "lint"
+      ],
+      "name": "wiki-lint",
+      "score": 5.28
+    }
+  ],
+  "topTokens": 642
+}"
+`;
+
+exports[`the page's server skills 5`] = `
+"{
+  "openSkillFile": {
+    "name": "okf-ingest"
+  }
+}
+"wiki/skills/ingest/okf-ingest/SKILL.md""
+`;
+
+exports[`the page's server skills 6`] = `
+"{
+  "openSkillFile": {
+    "name": "nope"
+  }
+}
+"wiki/skills/nope/SKILL.md""
+`;
+
+exports[`the page's server skills 7`] = `
+"{
+  "createSkill": {
+    "category": "routine",
+    "description": "週次の振り返り。毎週の終わりに。",
+    "name": "weekly-review",
+    "when": [
+      "週次"
+    ]
+  }
+}
+{
+  "path": "wiki/skills/routine/weekly-review/SKILL.md"
+}"
+`;
+
+exports[`the page's server skills 8`] = `
+"{
+  "createSkill": {
+    "description": "x",
+    "name": "Bad Name"
+  }
+}
+{
+  "path": "wiki/skills/Bad Name/SKILL.md"
+}"
+`;
+
+exports[`the page's server skills 9`] = `
+"{
+  "createSkill": {
+    "description": "説明",
+    "name": "plain"
+  }
+}
+{
+  "path": "wiki/skills/plain/SKILL.md"
+}"
+`;
+
+exports[`the page's server skills 10`] = `
+"{
+  "listSkillCategories": {}
+}
+[
+  "ingest",
+  "quality",
+  "query",
+  "routine"
+]"
+`;
+
+exports[`the page's server skills 11`] = `
+"{
+  "readFile": {
+    "path": "wiki/skills/routine/weekly-review/SKILL.md"
+  }
+}
+{
+  "backlinks": [],
+  "concept": {
+    "body": "# weekly-review\\n\\n## いつ使うか\\n\\n（このスキルが適する状況を書いてください）\\n\\n## 手順\\n\\n1. read_agents_md でバンドルの規約を確認する\\n2. search で既存の関連ページを探す\\n3. （ここに手順を書いてください）\\n",
+    "frontmatter": {
+      "description": "週次の振り返り。毎週の終わりに。",
+      "name": "weekly-review",
+      "type": "Concept",
+      "when": [
+        "週次"
+      ]
+    },
+    "id": "skills/routine/weekly-review/SKILL",
+    "links": [],
+    "mtimeMs": <N>,
+    "path": "<BUNDLE>\\\\wiki\\\\skills\\\\routine\\\\weekly-review\\\\SKILL.md",
+    "relPath": "wiki/skills/routine/weekly-review/SKILL.md"
+  },
+  "content": "---\\nname: weekly-review\\ndescription: 週次の振り返り。毎週の終わりに。\\nwhen: [週次]\\n---\\n\\n# weekly-review\\n\\n## いつ使うか\\n\\n（このスキルが適する状況を書いてください）\\n\\n## 手順\\n\\n1. read_agents_md でバンドルの規約を確認する\\n2. search で既存の関連ページを探す\\n3. （ここに手順を書いてください）\\n",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server skills 12`] = `
+"{
+  "listDir": {
+    "path": "wiki/skills",
+    "recursive": true
+  }
+}
+[
+  {
+    "children": [
+      {
+        "layer": "wiki",
+        "name": "SKILL.md",
+        "path": "wiki/skills/Bad Name/SKILL.md",
+        "type": "file"
+      }
+    ],
+    "layer": "wiki",
+    "name": "Bad Name",
+    "path": "wiki/skills/Bad Name",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "reference.md",
+            "path": "wiki/skills/ingest/okf-ingest/reference.md",
+            "type": "file"
+          },
+          {
+            "layer": "wiki",
+            "name": "SKILL.md",
+            "path": "wiki/skills/ingest/okf-ingest/SKILL.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "okf-ingest",
+        "path": "wiki/skills/ingest/okf-ingest",
+        "type": "dir"
+      }
+    ],
+    "layer": "wiki",
+    "name": "ingest",
+    "path": "wiki/skills/ingest",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "layer": "wiki",
+        "name": "SKILL.md",
+        "path": "wiki/skills/plain/SKILL.md",
+        "type": "file"
+      }
+    ],
+    "layer": "wiki",
+    "name": "plain",
+    "path": "wiki/skills/plain",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "SKILL.md",
+            "path": "wiki/skills/quality/wiki-lint/SKILL.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "wiki-lint",
+        "path": "wiki/skills/quality/wiki-lint",
+        "type": "dir"
+      }
+    ],
+    "layer": "wiki",
+    "name": "quality",
+    "path": "wiki/skills/quality",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "SKILL.md",
+            "path": "wiki/skills/query/wiki-answer/SKILL.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "wiki-answer",
+        "path": "wiki/skills/query/wiki-answer",
+        "type": "dir"
+      }
+    ],
+    "layer": "wiki",
+    "name": "query",
+    "path": "wiki/skills/query",
+    "type": "dir"
+  },
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "layer": "wiki",
+            "name": "SKILL.md",
+            "path": "wiki/skills/routine/weekly-review/SKILL.md",
+            "type": "file"
+          }
+        ],
+        "layer": "wiki",
+        "name": "weekly-review",
+        "path": "wiki/skills/routine/weekly-review",
+        "type": "dir"
+      }
+    ],
+    "layer": "wiki",
+    "name": "routine",
+    "path": "wiki/skills/routine",
+    "type": "dir"
+  }
+]"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 1`] = `
+"{
+  "setEditorWidth": {
+    "width": 5
+  }
+}
+null"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 2`] = `
+"{
+  "restoreSession": {}
+}
+{
+  "editorWidth": 40,
+  "info": {
+    "conceptCount": 6,
+    "hasAgentsMd": true,
+    "hasIndex": true,
+    "hasLog": true,
+    "hasRaw": true,
+    "nonConformantCount": 1,
+    "root": "<BUNDLE>",
+    "warnings": [],
+    "wikiDir": "wiki"
+  },
+  "lastFile": null
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 3`] = `
+"{
+  "setEditorWidth": {
+    "width": 72.6
+  }
+}
+null"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 4`] = `
+"{
+  "readFile": {
+    "path": "wiki/alpha.md"
+  }
+}
+{
+  "backlinks": [],
+  "concept": {
+    "body": "",
+    "frontmatter": {
+      "generated": {
+        "at": "<TIME>",
+        "by": "human:local"
+      },
+      "status": "draft",
+      "type": "Concept"
+    },
+    "id": "alpha",
+    "links": [],
+    "mtimeMs": <N>,
+    "path": "<BUNDLE>\\\\wiki\\\\alpha.md",
+    "relPath": "wiki/alpha.md"
+  },
+  "content": "---\\ntype: Concept\\nstatus: draft\\ngenerated:\\n  by: human:local\\n  at: <TIME>\\n---\\n\\n",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 5`] = `
+"{
+  "readFile": {
+    "path": "raw/mine.md"
+  }
+}
+{
+  "backlinks": [],
+  "concept": {
+    "body": "a person may write here\\n",
+    "frontmatter": {
+      "type": "Concept"
+    },
+    "id": "../raw/mine",
+    "links": [],
+    "mtimeMs": <N>,
+    "path": "<BUNDLE>\\\\raw\\\\mine.md",
+    "relPath": "raw/mine.md"
+  },
+  "content": "a person may write here\\n",
+  "mtimeMs": <N>
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 6`] = `
+"{
+  "restoreSession": {}
+}
+{
+  "editorWidth": 73,
+  "info": {
+    "conceptCount": 6,
+    "hasAgentsMd": true,
+    "hasIndex": true,
+    "hasLog": true,
+    "hasRaw": true,
+    "nonConformantCount": 1,
+    "root": "<BUNDLE>",
+    "warnings": [],
+    "wikiDir": "wiki"
+  },
+  "lastFile": null
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 7`] = `
+"{
+  "closeBundle": {}
+}
+null"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 8`] = `
+"{
+  "getBundleInfo": {}
+}
+null"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 9`] = `
+"{
+  "listConcepts": {}
+}
+{
+  "error": "バンドルが開かれていません。先にフォルダを開いてください。"
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 10`] = `
+"{
+  "listDir": {}
+}
+{
+  "error": "バンドルが開かれていません。先にフォルダを開いてください。"
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 11`] = `
+"{
+  "restoreSession": {}
+}
+{
+  "editorWidth": 73,
+  "info": null,
+  "lastFile": null
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 12`] = `
+"{
+  "openBundle": {
+    "path": "<ROOT>\\\\not-there"
+  }
+}
+{
+  "error": "フォルダではありません: <ROOT>\\\\not-there"
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 13`] = `
+"{
+  "openBundle": {
+    "path": "<BUNDLE>"
+  }
+}
+{
+  "conceptCount": 6,
+  "hasAgentsMd": true,
+  "hasIndex": true,
+  "hasLog": true,
+  "hasRaw": true,
+  "nonConformantCount": 1,
+  "root": "<BUNDLE>",
+  "warnings": [],
+  "wikiDir": "wiki"
+}"
+`;
+
+exports[`the page's server the session survives on disk, clamped to what is usable 14`] = `
+"{
+  "restoreSession": {}
+}
+{
+  "editorWidth": 73,
+  "info": {
+    "conceptCount": 6,
+    "hasAgentsMd": true,
+    "hasIndex": true,
+    "hasLog": true,
+    "hasRaw": true,
+    "nonConformantCount": 1,
+    "root": "<BUNDLE>",
+    "warnings": [],
+    "wikiDir": "wiki"
+  },
+  "lastFile": null
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 1`] = `
+"{
+  "listConnections": {}
+}
+[]"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 2`] = `
+"{
+  "addServerPreset": {
+    "preset": "nope"
+  }
+}
+{
+  "error": "未登録の MCP サーバーです: nope"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 3`] = `
+"{
+  "addServerPreset": {
+    "preset": "notion"
+  }
+}
+{
+  "note": "Notion のインテグレーションを作成し、取り込みたいページに接続してからトークンを設定してください。",
+  "servers": [
+    {
+      "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+      "connected": false,
+      "id": "external",
+      "label": "外部バンドル"
+    },
+    {
+      "command": "definitely-not-a-real-binary-xyz",
+      "connected": false,
+      "id": "missing",
+      "label": "missing"
+    },
+    {
+      "command": "npx -y @notionhq/notion-mcp-server",
+      "connected": false,
+      "error": "Notion: NOTION_TOKEN が未設定です。<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\mcp-servers.json を開いて値を入れ、もう一度接続してください。",
+      "id": "notion",
+      "label": "Notion"
+    }
+  ]
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 4`] = `
+"{
+  "listConnections": {}
+}
+[
+  {
+    "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+    "connected": false,
+    "id": "external",
+    "label": "外部バンドル"
+  },
+  {
+    "command": "definitely-not-a-real-binary-xyz",
+    "connected": false,
+    "id": "missing",
+    "label": "missing"
+  },
+  {
+    "command": "npx -y @notionhq/notion-mcp-server",
+    "connected": false,
+    "error": "Notion: NOTION_TOKEN が未設定です。<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\mcp-servers.json を開いて値を入れ、もう一度接続してください。",
+    "id": "notion",
+    "label": "Notion"
+  }
+]"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 5`] = `
+"{
+  "connectServer": {
+    "id": "nope"
+  }
+}
+{
+  "error": "未登録の MCP サーバーです: nope"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 6`] = `
+"{
+  "connectServer": {
+    "id": "missing"
+  }
+}
+{
+  "error": "MCP サーバーを起動できません（definitely-not-a-real-binary-xyz）: <REASON>"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 7`] = `
+"{
+  "connectServer": {
+    "id": "notion"
+  }
+}
+{
+  "error": "Notion: NOTION_TOKEN が未設定です。<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\mcp-servers.json を開いて値を入れ、もう一度接続してください。"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 8`] = `
+"{
+  "listRemoteTools": {
+    "id": "external"
+  }
+}
+{
+  "error": "MCP サーバーに接続していません"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 9`] = `
+"{
+  "connectServer": {
+    "id": "external"
+  }
+}
+{
+  "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+  "connected": true,
+  "id": "external",
+  "label": "外部バンドル",
+  "serverName": "okf-wiki",
+  "toolCount": 54
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 10`] = `
+"{
+  "connectServer": {
+    "id": "external"
+  }
+}
+{
+  "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+  "connected": true,
+  "id": "external",
+  "label": "外部バンドル",
+  "serverName": "okf-wiki",
+  "toolCount": 54
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 11`] = `
+"{
+  "listRemoteTools": {
+    "id": "external"
+  }
+}
+[
+  {
+    "description": "Read MAP.md — the routing table for this bundle. Call this FIRST. It is small and tells you which single file or tool answers each kind of question (who the user is, what the current tasks are, where knowledge lives, what may be written where), so you can go straight to that one place instead of reading around to find it.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "read_map",
+    "title": "Read MAP.md"
+  },
+  {
+    "description": "Read human.md — who the user is: how to address them, how they want work done, their constraints and current context. Read this before doing substantial work for them. Creates the file from a template when it does not exist yet.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "read_human",
+    "title": "Read human.md"
+  },
+  {
+    "description": "Replace human.md. Use when the user tells you something durable about themselves or how they want to be worked with. Keep it short — this file is read on every session, so length is a recurring cost.",
+    "inputSchema": {
+      "properties": {
+        "content": {
+          "description": "The full new contents of human.md",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "type": "object"
+    },
+    "name": "write_human",
+    "title": "Write human.md"
+  },
+  {
+    "description": "List tasks from Task.md. Returns only OPEN work (in progress, then not started) unless a status is given — the completed history is the bulk of the file and is rarely what you want. Read this to find out what to work on.",
+    "inputSchema": {
+      "properties": {
+        "status": {
+          "description": "Restrict to one status: doing | todo | done. Omit for all open work.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_tasks",
+    "title": "List tasks"
+  },
+  {
+    "description": "Get today's daily note (wiki/daily/YYYY-MM-DD.md), creating it from the template if it does not exist. Use this to record what happened today, or to read what the user wrote there.",
+    "inputSchema": {
+      "properties": {
+        "date": {
+          "description": "ISO date, e.g. 2026-08-04. Defaults to today.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "daily_note",
+    "title": "Open today's note"
+  },
+  {
+    "description": "Read today's daily note, take every UNCHECKED item under the '## タスク' heading, add each to Task.md, then tick the line and stamp it with the task id. Call this whenever you have read a daily note that contains work the user wants tracked — a requirement left in a daily note is invisible tomorrow, because Task.md is the list that gets read. Safe to call twice: ticked lines are never carried over again.",
+    "inputSchema": {
+      "properties": {
+        "date": {
+          "description": "ISO date. Defaults to today.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "collect_daily_tasks",
+    "title": "Move daily-note tasks into Task.md"
+  },
+  {
+    "description": "Add a task to Task.md. Use when the user asks for something that will not be finished in this exchange, or when you find work that needs doing later.",
+    "inputSchema": {
+      "properties": {
+        "due": {
+          "description": "ISO date, e.g. 2026-08-31",
+          "type": "string"
+        },
+        "note": {
+          "description": "One line of detail",
+          "type": "string"
+        },
+        "para": {
+          "description": "project | area | resource | archive",
+          "type": "string"
+        },
+        "status": {
+          "description": "doing | todo (default todo)",
+          "type": "string"
+        },
+        "title": {
+          "description": "What needs doing, in one line",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "objec
+… 42704 characters, sha256 8f4c10f2224afc9583866aa7c2e4fee8db7d14387f71b4bf535c38300fe6f7b0"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 12`] = `
+"{
+  "importFromServer": {
+    "args": {},
+    "id": "external",
+    "title": "外部の契約",
+    "tool": "read_agents_md"
+  }
+}
+{
+  "bytes": 26566,
+  "path": "raw/external/<TODAY>-外部の契約.md"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 13`] = `
+"{
+  "importFromServer": {
+    "args": {},
+    "id": "external",
+    "title": "外部の契約",
+    "tool": "read_agents_md"
+  }
+}
+{
+  "bytes": 26566,
+  "path": "raw/external/<TODAY>-外部の契約-2.md"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 14`] = `
+"{
+  "importFromServer": {
+    "args": {
+      "path": "wiki/hello.md"
+    },
+    "id": "external",
+    "title": "<img src=x onerror=alert(1)>",
+    "tool": "read_file"
+  }
+}
+{
+  "bytes": 1936,
+  "path": "raw/external/<TODAY>-img src=x onerror=alert(1).md"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 15`] = `
+"{
+  "importFromServer": {
+    "args": {},
+    "id": "external",
+    "tool": "no_such_tool"
+  }
+}
+{
+  "error": "Unknown tool: no_such_tool"
+}"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 16`] = `
+"{
+  "listDir": {
+    "path": "raw",
+    "recursive": true
+  }
+}
+[
+  {
+    "children": [
+      {
+        "layer": "raw",
+        "name": "<TODAY>-img src=x onerror=alert(1).md",
+        "path": "raw/external/<TODAY>-img src=x onerror=alert(1).md",
+        "type": "file"
+      },
+      {
+        "layer": "raw",
+        "name": "<TODAY>-外部の契約-2.md",
+        "path": "raw/external/<TODAY>-外部の契約-2.md",
+        "type": "file"
+      },
+      {
+        "layer": "raw",
+        "name": "<TODAY>-外部の契約.md",
+        "path": "raw/external/<TODAY>-外部の契約.md",
+        "type": "file"
+      }
+    ],
+    "layer": "raw",
+    "name": "external",
+    "path": "raw/external",
+    "type": "dir"
+  },
+  {
+    "layer": "raw",
+    "name": "evilname.md",
+    "path": "raw/evilname.md",
+    "type": "file"
+  },
+  {
+    "layer": "raw",
+    "name": "hidden",
+    "path": "raw/hidden",
+    "type": "file"
+  },
+  {
+    "layer": "raw",
+    "name": "mine.md",
+    "path": "raw/mine.md",
+    "type": "file"
+  },
+  {
+    "layer": "raw",
+    "name": "page-2.html",
+    "path": "raw/page-2.html",
+    "type": "file"
+  },
+  {
+    "layer": "raw",
+    "name": "page.html",
+    "path": "raw/page.html",
+    "type": "file"
+  },
+  {
+    "layer": "raw",
+    "name": "README.md",
+    "path": "raw/README.md",
+    "type": "file"
+  }
+]"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 17`] = `
+"{
+  "disconnectServer": {
+    "id": "external"
+  }
+}
+null"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 18`] = `
+"{
+  "listConnections": {}
+}
+[
+  {
+    "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+    "connected": false,
+    "id": "external",
+    "label": "外部バンドル"
+  },
+  {
+    "command": "definitely-not-a-real-binary-xyz",
+    "connected": false,
+    "error": "MCP サーバーを起動できません（definitely-not-a-real-binary-xyz）: <REASON>",
+    "id": "missing",
+    "label": "missing"
+  },
+  {
+    "command": "npx -y @notionhq/notion-mcp-server",
+    "connected": false,
+    "error": "Notion: NOTION_TOKEN が未設定です。<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\mcp-servers.json を開いて値を入れ、もう一度接続してください。",
+    "id": "notion",
+    "label": "Notion"
+  }
+]"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 19`] = `
+""<TODAY>-img src=x onerror=alert(1).md"
+"# <img src=x onerror=alert(1)>\\n\\n> 取り込み元: 外部バンドル / ツール \`read_file\`\\n> 取り込み日時: <TIME>\\n> 引数: \`{\\"path\\":\\"wiki/hello.md\\"}\`\\n\\n---\\n\\n{\\n  \\"path\\": \\"wiki/hello.md\\",\\n  \\"id\\": \\"hello\\",\\n  \\"frontmatter\\": {\\n    \\"type\\": \\"Note\\",\\n    \\"title\\": \\"ようこそ\\",\\n    \\"description\\": \\"このバンドルの最初の概念ページ\\",\\n    \\"tags\\": [\\n      \\"はじめに\\"\\n    ],\\n    \\"status\\": \\"stable\\"\\n  },\\n  \\"links\\": [\\n    {\\n      \\"target\\": \\"./index.md\\",\\n      \\"label\\": \\"索引\\",\\n      \\"kind\\": \\"markdown\\",\\n      \\"resolved\\": null\\n    }\\n  ],\\n  \\"backlinks\\": [],\\n  \\"body\\": \\"# ようこそ\\\\n\\\\nこれは OKF v0.2 に準拠した最小の概念ドキュメントです。上の \`---\` で挟まれた\\\\n部分が YAML frontmatter で、**必須の項目は \`type\` ひとつだけ**です。\\\\n\\\\n## 3 つの層\\\\n\\\\n- \`raw/\` — 元資料を置く場所。**書き換えません**（アプリが拒否します）\\\\n- \`wiki/\` — 知識の正本。人間と AI が対等に読み書きします。このファイルもここ\\\\n- \`.rag/\` — 検索インデックス。アプリが自動生成するので、触る必要はありません\\\\n\\\\n## リンクの書き方\\\\n\\\\n関係は普通の Markdown リンクで表します: [索引](./inde
+… 1222 characters, sha256 870a77d259f2ac35c6adee031d1ae328fac74dd814ebc5fa2aaaf3255e594c8d"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 20`] = `
+""<TODAY>-外部の契約-2.md"
+"# 外部の契約\\n\\n> 取り込み元: 外部バンドル / ツール \`read_agents_md\`\\n> 取り込み日時: <TIME>\\n> 引数: \`{}\`\\n\\n---\\n\\n# AGENTS.md — PierrotKnowledge2 Knowledge Bundle\\n\\n人間と AI エージェントは同じ Markdown ファイルを正本として読み書きする。\\n\\n> **最初に読むのは [MAP.md](../MAP.md) です。** どこに何があるかの経路表で、\\n> このファイルより小さく、必要な 1 ファイルだけを開けば済むようにできています。\\n> このファイル（規約の全文）は、MAP がここを指したときに読んでください。\\n>\\n> | 知りたいこと | 読むもの |\\n> |---|---|\\n> | 利用者のこと | [human.md](../human.md) |\\n> | いま何をやるか | [Task.md](../Task.md) |\\n> | 置き場所の決まり | [MAP.md](../MAP.md) |\\n> | 規約の全文 | このファイル |\\n\\n---\\n\\n## 1. レイヤー分離（厳守）\\n\\n\`\`\`\\nbundle-root/\\n├── MAP.md             ← 経路表。**最初に読む**。層ではない\\n├── SYSTEMMAP.md       ← システムの全体像と拡張のしかた。層ではない\\n├── human.md           ← 利用者について。層ではない\\n├── Task.md            ← 未完了と直近の完了。層ではない\\n├── raw/               ← Layer 1: 人間の受信箱。原本を置く。AI は書き込めない\\n├── wiki/              ← Layer 2: 正典。人間・AI が読み書きする\\n│   ├── 1-projects/    ← PARA: 進行中（終わりがある）\\n│   ├── 2-areas/
+… 13876 characters, sha256 c00818571c258a05a6b8a2b7a949a2a7c4d51114876ba6c2bd3fbf72539dcc08"
+`;
+
+exports[`the page's server another MCP server: connect, list, import into raw/, disconnect 21`] = `
+""<TODAY>-外部の契約.md"
+"# 外部の契約\\n\\n> 取り込み元: 外部バンドル / ツール \`read_agents_md\`\\n> 取り込み日時: <TIME>\\n> 引数: \`{}\`\\n\\n---\\n\\n# AGENTS.md — PierrotKnowledge2 Knowledge Bundle\\n\\n人間と AI エージェントは同じ Markdown ファイルを正本として読み書きする。\\n\\n> **最初に読むのは [MAP.md](../MAP.md) です。** どこに何があるかの経路表で、\\n> このファイルより小さく、必要な 1 ファイルだけを開けば済むようにできています。\\n> このファイル（規約の全文）は、MAP がここを指したときに読んでください。\\n>\\n> | 知りたいこと | 読むもの |\\n> |---|---|\\n> | 利用者のこと | [human.md](../human.md) |\\n> | いま何をやるか | [Task.md](../Task.md) |\\n> | 置き場所の決まり | [MAP.md](../MAP.md) |\\n> | 規約の全文 | このファイル |\\n\\n---\\n\\n## 1. レイヤー分離（厳守）\\n\\n\`\`\`\\nbundle-root/\\n├── MAP.md             ← 経路表。**最初に読む**。層ではない\\n├── SYSTEMMAP.md       ← システムの全体像と拡張のしかた。層ではない\\n├── human.md           ← 利用者について。層ではない\\n├── Task.md            ← 未完了と直近の完了。層ではない\\n├── raw/               ← Layer 1: 人間の受信箱。原本を置く。AI は書き込めない\\n├── wiki/              ← Layer 2: 正典。人間・AI が読み書きする\\n│   ├── 1-projects/    ← PARA: 進行中（終わりがある）\\n│   ├── 2-areas/
+… 13876 characters, sha256 c00818571c258a05a6b8a2b7a949a2a7c4d51114876ba6c2bd3fbf72539dcc08"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 1`] = `
+"{
+  "listConnectTargets": {}
+}
+[
+  {
+    "configPath": "<BUNDLE>\\\\.mcp.json",
+    "connected": false,
+    "id": "claude-code",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Claude Code",
+    "note": "バンドル内に .mcp.json を作ります。バンドルのフォルダで claude を起動し、初回の承認プロンプトで許可してください。"
+  },
+  {
+    "configPath": "<HOME>\\\\.codex\\\\config.toml",
+    "connected": false,
+    "id": "codex",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Codex",
+    "note": "~/.codex/config.toml に [mcp_servers.okf-wiki] を追記します。他の設定は変更しません。"
+  },
+  {
+    "configPath": "<HOME>\\\\.config\\\\opencode\\\\opencode.json",
+    "connected": false,
+    "id": "opencode",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "opencode",
+    "note": "~/.config/opencode/opencode.json の mcp に追記します。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Local\\\\hermes\\\\config.yaml",
+    "connected": false,
+    "id": "hermes",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Hermes Agent",
+    "note": "hermes mcp add で登録します（Hermes が接続を検証し、ツールを有効化します）。反映は次のセッションからです。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:11434/v1",
+    "id": "ollama",
+    "installed": false,
+    "kind": "model-server",
+    "label": "Ollama",
+    "note": "MCP クライアントではないため、本アプリ内蔵のエージェントから使います。tools 対応モデルが必要です。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:8080/v1",
+    "id": "llamacpp",
+    "installed": false,
+    "kind": "model-server",
+    "label": "llama.cpp",
+    "note": "llama-server を --jinja 付きで起動してください（このフラグが無いとツール呼び出しが効きません）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:1234/v1",
+    "id": "lmstudio",
+    "installed": false,
+    "kind": "model-server",
+    "label": "LM Studio",
+    "note": "LM Studio でモデルを読み込み、Server タブで「Start Server」を押してください。認証は不要です（ループバック限定）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:8000/v1",
+    "id": "vllm",
+    "installed": false,
+    "kind": "model-server",
+    "label": "vLLM",
+    "note": "vllm serve <model> --enable-auto-tool-choice --tool-call-parser <パーサ> で起動してください。両方指定しないとツール呼び出しが無視されます（パーサはモデル依存: llama3_json, hermes など）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://127.0.0.1:8080/v1",
+    "id": "strata",
+    "installed": false,
+    "kind": "model-server",
+    "label": "Strata",
+    "note": "strata launch で Strata を起動してください（デスクトップ版はアプリを開くだけです）。API キーが有効な場合は strata launch --show-key で表示される値を環境変数 STRATA_API_KEY に設定します。llama.cpp と同じ 8080 番を使うため、同時には起動できません（--port で変更できます）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://127.0.0.1:8888/v1",
+    "id": "unsloth",
+    "installed": false,
+    "kind": "model-server",
+    "label": "Unsloth Desktop",
+    "note": "Unsloth でモデルを読み込み、Settings → API で作成した sk-unsloth-… キーを環境変数 UNSLOTH_API_KEY に設定してください。ポートを変えた場合は既定の 8888 を読み替えてください。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\strata-mcp.json",
+    "connected": false,
+    "id": "strata-mcp",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Strata（チャットの MCP ツール）",
+    "note": "strata-mcp.json を作ります。Strata のサーバーを --mcp-config <このファイル> 付きで起動するか、中身の mcpServers を strata-<model>.json に貼り付けて、Strata を再起動してください。チャット画面で使えます。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\unsloth-mcp.json",
+    "connected": false,
+    "id": "unsloth-mcp",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Unsloth Desktop（MCP ツール）",
+    "note": "Unsloth の設定はデータベースにあるため、本アプリは書き換えません。表示される JSON を Manage MCP servers のインポートに貼り付けてください。",
+    "setupCommand": 
+… 5743 characters, sha256 a06495f3d1ae3d68376822428139fa7786932a22d4c98a24c88e18eeadb3f6f9"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 2`] = `
+"{
+  "previewConnect": {
+    "id": "claude-code"
+  }
+}
+{
+  "content": "{\\n  \\"mcpServers\\": {\\n    \\"okf-wiki\\": {\\n      \\"command\\": \\"<ROOT>/app/okf.exe\\",\\n      \\"args\\": [\\n        \\"serve\\"\\n      ],\\n      \\"env\\": {\\n        \\"OKF_BUNDLE\\": \\"<BUNDLE>\\"\\n      }\\n    }\\n  }\\n}\\n",
+  "path": "<BUNDLE>\\\\.mcp.json"
+}"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 3`] = `
+"{
+  "previewConnect": {
+    "id": "nope"
+  }
+}
+{
+  "error": "未対応の接続先です: nope"
+}"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 4`] = `
+"{
+  "applyConnect": {
+    "id": "codex"
+  }
+}
+{
+  "created": true,
+  "path": "<HOME>\\\\.codex\\\\config.toml",
+  "target": "codex"
+}"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 5`] = `
+"{
+  "applyConnect": {
+    "id": "codex"
+  }
+}
+{
+  "created": false,
+  "path": "<HOME>\\\\.codex\\\\config.toml",
+  "target": "codex",
+  "unchanged": true
+}"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 6`] = `
+"{
+  "applyConnect": {
+    "id": "opencode"
+  }
+}
+{
+  "created": true,
+  "path": "<HOME>\\\\.config\\\\opencode\\\\opencode.json",
+  "target": "opencode"
+}"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 7`] = `
+"{
+  "applyConnect": {
+    "id": "ollama"
+  }
+}
+{
+  "error": "未対応の接続先です: ollama"
+}"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 8`] = `
+"{
+  "connectAllTargets": {}
+}
+[
+  {
+    "label": "Claude Code",
+    "path": "<BUNDLE>\\\\.mcp.json",
+    "reason": "Claude Code が見つかりません",
+    "status": "skipped",
+    "target": "claude-code"
+  },
+  {
+    "label": "Codex",
+    "path": "<HOME>\\\\.codex\\\\config.toml",
+    "reason": "Codex が見つかりません",
+    "status": "skipped",
+    "target": "codex"
+  },
+  {
+    "label": "opencode",
+    "path": "<HOME>\\\\.config\\\\opencode\\\\opencode.json",
+    "reason": "opencode が見つかりません",
+    "status": "skipped",
+    "target": "opencode"
+  },
+  {
+    "label": "Hermes Agent",
+    "path": "<HOME>\\\\AppData\\\\Local\\\\hermes\\\\config.yaml",
+    "reason": "Hermes Agent が見つかりません",
+    "status": "skipped",
+    "target": "hermes"
+  },
+  {
+    "label": "Strata（チャットの MCP ツール）",
+    "path": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\strata-mcp.json",
+    "reason": "Strata（チャットの MCP ツール） が見つかりません",
+    "status": "skipped",
+    "target": "strata-mcp"
+  },
+  {
+    "label": "Unsloth Desktop（MCP ツール）",
+    "path": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\unsloth-mcp.json",
+    "reason": "Unsloth Desktop（MCP ツール） が見つかりません",
+    "status": "skipped",
+    "target": "unsloth-mcp"
+  },
+  {
+    "label": "Antigravity",
+    "path": "<HOME>\\\\.gemini\\\\config\\\\mcp_config.json",
+    "reason": "Antigravity が見つかりません",
+    "status": "skipped",
+    "target": "antigravity"
+  },
+  {
+    "label": "Antigravity CLI（このバンドルのみ）",
+    "path": "<BUNDLE>\\\\.agents\\\\mcp_config.json",
+    "reason": "Antigravity CLI（このバンドルのみ） が見つかりません",
+    "status": "skipped",
+    "target": "antigravity-cli"
+  },
+  {
+    "label": "Cursor（このバンドルのみ）",
+    "path": "<BUNDLE>\\\\.cursor\\\\mcp.json",
+    "reason": "Cursor（このバンドルのみ） が見つかりません",
+    "status": "skipped",
+    "target": "cursor"
+  },
+  {
+    "label": "Cursor（全プロジェクト）",
+    "path": "<HOME>\\\\.cursor\\\\mcp.json",
+    "reason": "Cursor（全プロジェクト） が見つかりません",
+    "status": "skipped",
+    "target": "cursor-user"
+  },
+  {
+    "command": "claude mcp add okf-wiki --scope user --env OKF_BUNDLE=<BUNDLE> -- <ROOT>/app/okf.exe serve",
+    "label": "Claude Code（全プロジェクト / Orca 向け）",
+    "path": "<HOME>\\\\.claude.json",
+    "status": "manual",
+    "target": "claude-code-user"
+  }
+]"
+`;
+
+exports[`the page's server connecting agent hosts, each config inside the sandbox 9`] = `
+"{
+  "listConnectTargets": {}
+}
+[
+  {
+    "configPath": "<BUNDLE>\\\\.mcp.json",
+    "connected": false,
+    "id": "claude-code",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Claude Code",
+    "note": "バンドル内に .mcp.json を作ります。バンドルのフォルダで claude を起動し、初回の承認プロンプトで許可してください。"
+  },
+  {
+    "configPath": "<HOME>\\\\.codex\\\\config.toml",
+    "connected": true,
+    "id": "codex",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Codex",
+    "note": "~/.codex/config.toml に [mcp_servers.okf-wiki] を追記します。他の設定は変更しません。"
+  },
+  {
+    "configPath": "<HOME>\\\\.config\\\\opencode\\\\opencode.json",
+    "connected": true,
+    "id": "opencode",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "opencode",
+    "note": "~/.config/opencode/opencode.json の mcp に追記します。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Local\\\\hermes\\\\config.yaml",
+    "connected": false,
+    "id": "hermes",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Hermes Agent",
+    "note": "hermes mcp add で登録します（Hermes が接続を検証し、ツールを有効化します）。反映は次のセッションからです。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:11434/v1",
+    "id": "ollama",
+    "installed": false,
+    "kind": "model-server",
+    "label": "Ollama",
+    "note": "MCP クライアントではないため、本アプリ内蔵のエージェントから使います。tools 対応モデルが必要です。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:8080/v1",
+    "id": "llamacpp",
+    "installed": false,
+    "kind": "model-server",
+    "label": "llama.cpp",
+    "note": "llama-server を --jinja 付きで起動してください（このフラグが無いとツール呼び出しが効きません）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:1234/v1",
+    "id": "lmstudio",
+    "installed": false,
+    "kind": "model-server",
+    "label": "LM Studio",
+    "note": "LM Studio でモデルを読み込み、Server タブで「Start Server」を押してください。認証は不要です（ループバック限定）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://localhost:8000/v1",
+    "id": "vllm",
+    "installed": false,
+    "kind": "model-server",
+    "label": "vLLM",
+    "note": "vllm serve <model> --enable-auto-tool-choice --tool-call-parser <パーサ> で起動してください。両方指定しないとツール呼び出しが無視されます（パーサはモデル依存: llama3_json, hermes など）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://127.0.0.1:8080/v1",
+    "id": "strata",
+    "installed": false,
+    "kind": "model-server",
+    "label": "Strata",
+    "note": "strata launch で Strata を起動してください（デスクトップ版はアプリを開くだけです）。API キーが有効な場合は strata launch --show-key で表示される値を環境変数 STRATA_API_KEY に設定します。llama.cpp と同じ 8080 番を使うため、同時には起動できません（--port で変更できます）。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\runtimes.json",
+    "connected": false,
+    "endpoint": "http://127.0.0.1:8888/v1",
+    "id": "unsloth",
+    "installed": false,
+    "kind": "model-server",
+    "label": "Unsloth Desktop",
+    "note": "Unsloth でモデルを読み込み、Settings → API で作成した sk-unsloth-… キーを環境変数 UNSLOTH_API_KEY に設定してください。ポートを変えた場合は既定の 8888 を読み替えてください。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\strata-mcp.json",
+    "connected": false,
+    "id": "strata-mcp",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Strata（チャットの MCP ツール）",
+    "note": "strata-mcp.json を作ります。Strata のサーバーを --mcp-config <このファイル> 付きで起動するか、中身の mcpServers を strata-<model>.json に貼り付けて、Strata を再起動してください。チャット画面で使えます。"
+  },
+  {
+    "configPath": "<HOME>\\\\AppData\\\\Roaming\\\\PierrotKnowledge2\\\\unsloth-mcp.json",
+    "connected": false,
+    "id": "unsloth-mcp",
+    "installed": false,
+    "kind": "mcp-host",
+    "label": "Unsloth Desktop（MCP ツール）",
+    "note": "Unsloth の設定はデータベースにあるため、本アプリは書き換えません。表示される JSON を Manage MCP servers のインポートに貼り付けてください。",
+    "setupCommand": "{
+… 5741 characters, sha256 7f10cf15a3fd9dbe704f3514b7828f212a2838fcab4689c4ba76a7de32efc2cb"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 1`] = `
+"{
+  "listLocalModels": {
+    "id": "unsloth"
+  }
+}
+[
+  "stub-model"
+]"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 2`] = `
+"{
+  "runLocalAgent": {
+    "id": "unsloth",
+    "model": "not-installed",
+    "task": "x"
+  }
+}
+{
+  "error": "モデル not-installed が Unsloth Desktop にありません"
+}"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 3`] = `
+"{
+  "received": [
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "議事録を取り込みたい",
+          "role": "user"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+                  "description": "What the user is trying to do, in their own words.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "task"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Load a skill's full procedure.",
+            "name": "skill_open",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name from skill_find or skill_list.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read one supporting file from inside a skill folder.",
+            "name": "skill_read",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Resource path, relative to the skill folder.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Retrieve relevant passages assembled for reasoning, with citation anchors and a budget.",
+            "name": "retrieve",
+            "parameters": {
+              "properties": {
+                "budget_chars": {
+                  "description": "Character budget across all passages (default 6000)",
+                  "type": "number"
+                },
+                "budget_tokens": {
+                  "description": "Budget in estimated tokens instead of characters (overrides budget_chars). Prefer it for Japanese or Chinese text, where a character costs about a token and four Latin letters cost one",
+                  "type": "number"
+                },
+                "expand_neighbours": {
+                  "description": "Include adjacent sections for continuity (default false)",
+                  "type": "boolean"
+                },
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum passages (default 8)",
+                  "type": "number"
+                },
+                "link_depth": {
+                  "description": "After retrieval, follow links from the returned files up to 0-2 hops and list those files' one-line descriptions (never bodies) within the same budget (default 0)",
+                  "type": "number"
+                },
+                "para_depth": {
+                  "description": "Only read PARA classes up to this priority, 1-4: 1 projects, 2 +areas, 3 +resources (unfiled concepts and know-how count here), 4 everything (default)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "queries": {
+                  "description": "Other phrasings of the same question: synonyms, or the words the answer is likely written in. Each is searched and the rankings are fused, so one call does the work of several retries",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "query": {
+                  "description": "Natural-language question or keywords",
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "BM25 full-text search across wiki concepts, returning one hit per document.",
+            "name": "search",
+            "parameters": {
+              "properties": {
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum hits (default 20)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read a file relative to the bundle root.",
+            "name": "read_file",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "e.g. wiki/topic/thing.md",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List files and directories, annotated with the LLM Wiki layer they belong to.",
+            "name": "list_files",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Bundle-relative path; omit for the root",
+                  "type": "string"
+                },
+                "recursive": {
+                  "description": "Recurse into subdirectories",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Create a new OKF-conformant concept document with correct frontmatter.",
+            "name": "create_concept",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor recorded in generated.by",
+                  "type": "string"
+                },
+                "body": {
+                  "description": "Markdown body below the heading",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Bundle-relative path ending in .md",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "description": "OKF type, e.g. Concept, Entity, Playbook",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "type"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Write a file relative to the bundle root.",
+            "name": "write_file",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor for the log row, e.g. process:claude-code",
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional note for the log row",
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "議事録を取り込みたい",
+          "role": "user"
+        },
+        {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\\"task\\":\\"議事録を取り込む\\"}",
+                "name": "skill_find"
+              },
+              "id": "c1",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "{\\n  \\"ranked\\": [\\n    {\\n      \\"name\\": \\"okf-ingest\\",\\n      \\"description\\": \\"raw/ に置いた資料を wiki/ の概念ページに整理する手順。議事録・エクスポート・書き起こし・PDF を取り込むとき、または「取り込んで」「整理して」と頼まれたときに使う。\\",\\n      \\"score\\": 4.44,\\n      \\"matched\\": [\\n        \\"議事\\",\\n        \\"事録\\",\\n        \\"取り\\",\\n        \\"り込\\",\\n        \\"を取\\",\\n        \\"込む\\"\\n      ]\\n    }\\n  ],\\n  \\"confidence\\": \\"high\\",\\n  \\"topTokens\\": 674\\n}",
+          "name": "skill_find",
+          "role": "tool",
+          "tool_call_id": "c1"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "tempe
+… 23435 characters, sha256 1c3cb89af2b838f7c9f4646e22c549b4ba0145d6d7ae0de65c98778d5842fdbb"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 4`] = `
+"{
+  "received": [
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "開く",
+          "role": "user"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+                  "description": "What the user is trying to do, in their own words.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "task"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Load a skill's full procedure.",
+            "name": "skill_open",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name from skill_find or skill_list.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read one supporting file from inside a skill folder.",
+            "name": "skill_read",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Resource path, relative to the skill folder.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Retrieve relevant passages assembled for reasoning, with citation anchors and a budget.",
+            "name": "retrieve",
+            "parameters": {
+              "properties": {
+                "budget_chars": {
+                  "description": "Character budget across all passages (default 6000)",
+                  "type": "number"
+                },
+                "budget_tokens": {
+                  "description": "Budget in estimated tokens instead of characters (overrides budget_chars). Prefer it for Japanese or Chinese text, where a character costs about a token and four Latin letters cost one",
+                  "type": "number"
+                },
+                "expand_neighbours": {
+                  "description": "Include adjacent sections for continuity (default false)",
+                  "type": "boolean"
+                },
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum passages (default 8)",
+                  "type": "number"
+                },
+                "link_depth": {
+                  "description": "After retrieval, follow links from the returned files up to 0-2 hops and list those files' one-line descriptions (never bodies) within the same budget (default 0)",
+                  "type": "number"
+                },
+                "para_depth": {
+                  "description": "Only read PARA classes up to this priority, 1-4: 1 projects, 2 +areas, 3 +resources (unfiled concepts and know-how count here), 4 everything (default)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "queries": {
+                  "description": "Other phrasings of the same question: synonyms, or the words the answer is likely written in. Each is searched and the rankings are fused, so one call does the work of several retries",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "query": {
+                  "description": "Natural-language question or keywords",
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "BM25 full-text search across wiki concepts, returning one hit per document.",
+            "name": "search",
+            "parameters": {
+              "properties": {
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum hits (default 20)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read a file relative to the bundle root.",
+            "name": "read_file",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "e.g. wiki/topic/thing.md",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List files and directories, annotated with the LLM Wiki layer they belong to.",
+            "name": "list_files",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Bundle-relative path; omit for the root",
+                  "type": "string"
+                },
+                "recursive": {
+                  "description": "Recurse into subdirectories",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Create a new OKF-conformant concept document with correct frontmatter.",
+            "name": "create_concept",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor recorded in generated.by",
+                  "type": "string"
+                },
+                "body": {
+                  "description": "Markdown body below the heading",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Bundle-relative path ending in .md",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "description": "OKF type, e.g. Concept, Entity, Playbook",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "type"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Write a file relative to the bundle root.",
+            "name": "write_file",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor for the log row, e.g. process:claude-code",
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional note for the log row",
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "開く",
+          "role": "user"
+        },
+        {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\\"name\\":\\"okf-ingest\\"}",
+                "name": "skill_open"
+              },
+              "id": "c1",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "# skill: okf-ingest\\n\\nraw/ に置いた資料を wiki/ の概念ページに整理する手順。議事録・エクスポート・書き起こし・PDF を取り込むとき、または「取り込んで」「整理して」と頼まれたときに使う。\\n\\nSupporting files (read with skill_read): reference.md\\n\\n\\n---\\n# 資料を知識にする\\n\\n\`raw/\` にあるのは**原本**であって知識ではありません。この手順は、原本を読んで\\n\`wiki/\` の概念ページに変換します。\\n\\n## 原則\\n\\n**1 資料 = 1 ページにしない。** 1 つの議事録が 10 ページに触れて構いません。\\n資料ごとにページを作るのは、ファイルを置き換えただけで知識化ではありません。\\n**エンティティ・概念・決定事項**の単位で切り出してください。\\n\\n**raw/ は絶対に書き換えない。** 書き込みは拒否されますが、そもそも試みないでください。\\n\\n## 手順\\n\\n1. \`read_agents_md\` でこのバンドルの規約を確認する。\\n2. 対象を \`read_file\` で読む。\\n3. **書く前に \`search\` で既存ページを探す。** 重複を作らないこと。\\n   既にあるなら新規作成ではなく追記です。
+… 26306 characters, sha256 ef29388e67f08a696d38266704b665c25d0f24ebd4d2ee3e5451ab5dac90215e"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 5`] = `
+"{
+  "received": [
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "失敗",
+          "role": "user"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+                  "description": "What the user is trying to do, in their own words.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "task"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Load a skill's full procedure.",
+            "name": "skill_open",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name from skill_find or skill_list.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read one supporting file from inside a skill folder.",
+            "name": "skill_read",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Resource path, relative to the skill folder.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Retrieve relevant passages assembled for reasoning, with citation anchors and a budget.",
+            "name": "retrieve",
+            "parameters": {
+              "properties": {
+                "budget_chars": {
+                  "description": "Character budget across all passages (default 6000)",
+                  "type": "number"
+                },
+                "budget_tokens": {
+                  "description": "Budget in estimated tokens instead of characters (overrides budget_chars). Prefer it for Japanese or Chinese text, where a character costs about a token and four Latin letters cost one",
+                  "type": "number"
+                },
+                "expand_neighbours": {
+                  "description": "Include adjacent sections for continuity (default false)",
+                  "type": "boolean"
+                },
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum passages (default 8)",
+                  "type": "number"
+                },
+                "link_depth": {
+                  "description": "After retrieval, follow links from the returned files up to 0-2 hops and list those files' one-line descriptions (never bodies) within the same budget (default 0)",
+                  "type": "number"
+                },
+                "para_depth": {
+                  "description": "Only read PARA classes up to this priority, 1-4: 1 projects, 2 +areas, 3 +resources (unfiled concepts and know-how count here), 4 everything (default)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "queries": {
+                  "description": "Other phrasings of the same question: synonyms, or the words the answer is likely written in. Each is searched and the rankings are fused, so one call does the work of several retries",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "query": {
+                  "description": "Natural-language question or keywords",
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "BM25 full-text search across wiki concepts, returning one hit per document.",
+            "name": "search",
+            "parameters": {
+              "properties": {
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum hits (default 20)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read a file relative to the bundle root.",
+            "name": "read_file",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "e.g. wiki/topic/thing.md",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List files and directories, annotated with the LLM Wiki layer they belong to.",
+            "name": "list_files",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Bundle-relative path; omit for the root",
+                  "type": "string"
+                },
+                "recursive": {
+                  "description": "Recurse into subdirectories",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Create a new OKF-conformant concept document with correct frontmatter.",
+            "name": "create_concept",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor recorded in generated.by",
+                  "type": "string"
+                },
+                "body": {
+                  "description": "Markdown body below the heading",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Bundle-relative path ending in .md",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "description": "OKF type, e.g. Concept, Entity, Playbook",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "type"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Write a file relative to the bundle root.",
+            "name": "write_file",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor for the log row, e.g. process:claude-code",
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional note for the log row",
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "失敗",
+          "role": "user"
+        },
+        {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\\"name\\":\\"nope\\"}",
+                "name": "skill_open"
+              },
+              "id": "c1",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "そのスキルはありません: nope",
+          "name": "skill_open",
+          "role": "tool",
+          "tool_call_id": "c1"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+            
+… 22267 characters, sha256 75398392e5403ba56ecebaf684d383caec448acd36b3a0d36687152d647d3e87"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 6`] = `
+"{
+  "received": [
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "壊れた引数",
+          "role": "user"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+                  "description": "What the user is trying to do, in their own words.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "task"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Load a skill's full procedure.",
+            "name": "skill_open",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name from skill_find or skill_list.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read one supporting file from inside a skill folder.",
+            "name": "skill_read",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Resource path, relative to the skill folder.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Retrieve relevant passages assembled for reasoning, with citation anchors and a budget.",
+            "name": "retrieve",
+            "parameters": {
+              "properties": {
+                "budget_chars": {
+                  "description": "Character budget across all passages (default 6000)",
+                  "type": "number"
+                },
+                "budget_tokens": {
+                  "description": "Budget in estimated tokens instead of characters (overrides budget_chars). Prefer it for Japanese or Chinese text, where a character costs about a token and four Latin letters cost one",
+                  "type": "number"
+                },
+                "expand_neighbours": {
+                  "description": "Include adjacent sections for continuity (default false)",
+                  "type": "boolean"
+                },
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum passages (default 8)",
+                  "type": "number"
+                },
+                "link_depth": {
+                  "description": "After retrieval, follow links from the returned files up to 0-2 hops and list those files' one-line descriptions (never bodies) within the same budget (default 0)",
+                  "type": "number"
+                },
+                "para_depth": {
+                  "description": "Only read PARA classes up to this priority, 1-4: 1 projects, 2 +areas, 3 +resources (unfiled concepts and know-how count here), 4 everything (default)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "queries": {
+                  "description": "Other phrasings of the same question: synonyms, or the words the answer is likely written in. Each is searched and the rankings are fused, so one call does the work of several retries",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "query": {
+                  "description": "Natural-language question or keywords",
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "BM25 full-text search across wiki concepts, returning one hit per document.",
+            "name": "search",
+            "parameters": {
+              "properties": {
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum hits (default 20)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read a file relative to the bundle root.",
+            "name": "read_file",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "e.g. wiki/topic/thing.md",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List files and directories, annotated with the LLM Wiki layer they belong to.",
+            "name": "list_files",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Bundle-relative path; omit for the root",
+                  "type": "string"
+                },
+                "recursive": {
+                  "description": "Recurse into subdirectories",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Create a new OKF-conformant concept document with correct frontmatter.",
+            "name": "create_concept",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor recorded in generated.by",
+                  "type": "string"
+                },
+                "body": {
+                  "description": "Markdown body below the heading",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Bundle-relative path ending in .md",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "description": "OKF type, e.g. Concept, Entity, Playbook",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "type"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Write a file relative to the bundle root.",
+            "name": "write_file",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor for the log row, e.g. process:claude-code",
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional note for the log row",
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "壊れた引数",
+          "role": "user"
+        },
+        {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{broken",
+                "name": "search"
+              },
+              "id": "c1",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "引数を JSON として解析できません: {broken",
+          "name": "search",
+          "role": "tool",
+          "tool_call_id": "c1"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+               
+… 22204 characters, sha256 3862ebf508236310963ba62345f40120df868c32e4b594702f396af5ee696aba"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 7`] = `
+"{
+  "received": [
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "止まらない",
+          "role": "user"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+                  "description": "What the user is trying to do, in their own words.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "task"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Load a skill's full procedure.",
+            "name": "skill_open",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name from skill_find or skill_list.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read one supporting file from inside a skill folder.",
+            "name": "skill_read",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Resource path, relative to the skill folder.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Retrieve relevant passages assembled for reasoning, with citation anchors and a budget.",
+            "name": "retrieve",
+            "parameters": {
+              "properties": {
+                "budget_chars": {
+                  "description": "Character budget across all passages (default 6000)",
+                  "type": "number"
+                },
+                "budget_tokens": {
+                  "description": "Budget in estimated tokens instead of characters (overrides budget_chars). Prefer it for Japanese or Chinese text, where a character costs about a token and four Latin letters cost one",
+                  "type": "number"
+                },
+                "expand_neighbours": {
+                  "description": "Include adjacent sections for continuity (default false)",
+                  "type": "boolean"
+                },
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum passages (default 8)",
+                  "type": "number"
+                },
+                "link_depth": {
+                  "description": "After retrieval, follow links from the returned files up to 0-2 hops and list those files' one-line descriptions (never bodies) within the same budget (default 0)",
+                  "type": "number"
+                },
+                "para_depth": {
+                  "description": "Only read PARA classes up to this priority, 1-4: 1 projects, 2 +areas, 3 +resources (unfiled concepts and know-how count here), 4 everything (default)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "queries": {
+                  "description": "Other phrasings of the same question: synonyms, or the words the answer is likely written in. Each is searched and the rankings are fused, so one call does the work of several retries",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "query": {
+                  "description": "Natural-language question or keywords",
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "BM25 full-text search across wiki concepts, returning one hit per document.",
+            "name": "search",
+            "parameters": {
+              "properties": {
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum hits (default 20)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read a file relative to the bundle root.",
+            "name": "read_file",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "e.g. wiki/topic/thing.md",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List files and directories, annotated with the LLM Wiki layer they belong to.",
+            "name": "list_files",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Bundle-relative path; omit for the root",
+                  "type": "string"
+                },
+                "recursive": {
+                  "description": "Recurse into subdirectories",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Create a new OKF-conformant concept document with correct frontmatter.",
+            "name": "create_concept",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor recorded in generated.by",
+                  "type": "string"
+                },
+                "body": {
+                  "description": "Markdown body below the heading",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Bundle-relative path ending in .md",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "description": "OKF type, e.g. Concept, Entity, Playbook",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "type"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Write a file relative to the bundle root.",
+            "name": "write_file",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor for the log row, e.g. process:claude-code",
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional note for the log row",
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "止まらない",
+          "role": "user"
+        },
+        {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\\"task\\":\\"議事録を取り込む\\"}",
+                "name": "skill_find"
+              },
+              "id": "c1",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "{\\n  \\"ranked\\": [\\n    {\\n      \\"name\\": \\"okf-ingest\\",\\n      \\"description\\": \\"raw/ に置いた資料を wiki/ の概念ページに整理する手順。議事録・エクスポート・書き起こし・PDF を取り込むとき、または「取り込んで」「整理して」と頼まれたときに使う。\\",\\n      \\"score\\": 4.44,\\n      \\"matched\\": [\\n        \\"議事\\",\\n        \\"事録\\",\\n        \\"取り\\",\\n        \\"り込\\",\\n        \\"を取\\",\\n        \\"込む\\"\\n      ]\\n    }\\n  ],\\n  \\"confidence\\": \\"high\\",\\n  \\"topTokens\\": 674\\n}",
+          "name": "skill_find",
+          "role": "tool",
+          "tool_call_id": "c1"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0
+… 37760 characters, sha256 7e7759b9fccd295dab59922ec03f14f47b6b6c58ff5ec89e53550bf27ca4ac93"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 8`] = `
+"{
+  "received": [
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "予算",
+          "role": "user"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+      "tools": [
+        {
+          "function": {
+            "description": "Find which skill fits a task.",
+            "name": "skill_find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Candidates to return. Default 3.",
+                  "type": "number"
+                },
+                "task": {
+                  "description": "What the user is trying to do, in their own words.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "task"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Load a skill's full procedure.",
+            "name": "skill_open",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name from skill_find or skill_list.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read one supporting file from inside a skill folder.",
+            "name": "skill_read",
+            "parameters": {
+              "properties": {
+                "name": {
+                  "description": "Skill name.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Resource path, relative to the skill folder.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Retrieve relevant passages assembled for reasoning, with citation anchors and a budget.",
+            "name": "retrieve",
+            "parameters": {
+              "properties": {
+                "budget_chars": {
+                  "description": "Character budget across all passages (default 6000)",
+                  "type": "number"
+                },
+                "budget_tokens": {
+                  "description": "Budget in estimated tokens instead of characters (overrides budget_chars). Prefer it for Japanese or Chinese text, where a character costs about a token and four Latin letters cost one",
+                  "type": "number"
+                },
+                "expand_neighbours": {
+                  "description": "Include adjacent sections for continuity (default false)",
+                  "type": "boolean"
+                },
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum passages (default 8)",
+                  "type": "number"
+                },
+                "link_depth": {
+                  "description": "After retrieval, follow links from the returned files up to 0-2 hops and list those files' one-line descriptions (never bodies) within the same budget (default 0)",
+                  "type": "number"
+                },
+                "para_depth": {
+                  "description": "Only read PARA classes up to this priority, 1-4: 1 projects, 2 +areas, 3 +resources (unfiled concepts and know-how count here), 4 everything (default)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "queries": {
+                  "description": "Other phrasings of the same question: synonyms, or the words the answer is likely written in. Each is searched and the rankings are fused, so one call does the work of several retries",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "query": {
+                  "description": "Natural-language question or keywords",
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "BM25 full-text search across wiki concepts, returning one hit per document.",
+            "name": "search",
+            "parameters": {
+              "properties": {
+                "include_dead": {
+                  "description": "Also return concepts tagged DEAD, which are left out by default (default false)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "Maximum hits (default 20)",
+                  "type": "number"
+                },
+                "path_prefix": {
+                  "description": "Restrict to a bundle-relative path prefix",
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Require all these tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "description": "Restrict to one OKF type",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read a file relative to the bundle root.",
+            "name": "read_file",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "e.g. wiki/topic/thing.md",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List files and directories, annotated with the LLM Wiki layer they belong to.",
+            "name": "list_files",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Bundle-relative path; omit for the root",
+                  "type": "string"
+                },
+                "recursive": {
+                  "description": "Recurse into subdirectories",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Create a new OKF-conformant concept document with correct frontmatter.",
+            "name": "create_concept",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor recorded in generated.by",
+                  "type": "string"
+                },
+                "body": {
+                  "description": "Markdown body below the heading",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Bundle-relative path ending in .md",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "description": "OKF type, e.g. Concept, Entity, Playbook",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "type"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Write a file relative to the bundle root.",
+            "name": "write_file",
+            "parameters": {
+              "properties": {
+                "actor": {
+                  "description": "Actor for the log row, e.g. process:claude-code",
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "note": {
+                  "description": "Optional note for the log row",
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "messages": [
+        {
+          "content": "あなたは PierrotKnowledge2（ローカルの Markdown 知識ベース）を操作するアシスタントです。\\n\\n重要な手順:\\n1. 手順が決まっていそうな作業では、まず skill_find を呼んでください。無料で、名前と説明しか返しません。\\n2. 適合するスキルがあれば skill_open で本文を読み、その手順に従ってください。\\n3. スキルが無ければ、search / retrieve で既存の知識を確認してから作業してください。\\n\\n層の規約:\\n- raw/ は原本です。絶対に書き換えないでください。\\n- wiki/ が正典です。新規ページは create_concept で作ります（frontmatter の type が必須）。\\n- .rag/ は派生物です。触らないでください。\\n\\n回答は日本語で、簡潔に。",
+          "role": "system"
+        },
+        {
+          "content": "予算",
+          "role": "user"
+        },
+        {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{\\"task\\":\\"議事録を取り込む\\"}",
+                "name": "skill_find"
+              },
+              "id": "c1",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "{\\n  \\"ranked\\": [\\n    {\\n      \\"name\\": \\"okf-ingest\\",\\n      \\"description\\": \\"raw/ に置いた資料を wiki/ の概念ページに整理する手順。議事録・エクスポート・書き起こし・PDF を取り込むとき、または「取り込んで」「整理して」と頼まれたときに使う。\\",\\n      \\"score\\": 4.44,\\n      \\"matched\\": [\\n        \\"議事\\",\\n        \\"事録\\",\\n        \\"取り\\",\\n        \\"り込\\",\\n        \\"を取\\",\\n        \\"込む\\"\\n      ]\\n    }\\n  ],\\n  \\"confidence\\": \\"high\\",\\n  \\"topTokens\\": 674\\n}",
+          "name": "skill_find",
+          "role": "tool",
+          "tool_call_id": "c1"
+        }
+      ],
+      "model": "stub-model",
+      "stream": false,
+      "temperature": 0,
+    
+… 24363 characters, sha256 41c628b94e5b351f7c0436ae5bd5a98212d91b85b91a214f241ded4de6c9ce04"
+`;
+
+exports[`the page's server the built-in agent runs the model's tool calls and stops when told 9`] = `
+"{
+  "listLocalModels": {
+    "id": "unsloth"
+  }
+}
+{
+  "error": "Unsloth Desktop に接続できません（http://127.0.0.1:8888/v1/models）: <REASON>"
+}"
+`;

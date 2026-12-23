@@ -13,7 +13,7 @@
 # updater asks for it by name.
 #
 # Asset names are a contract with install.ps1, install.sh, scripts/setup.ps1,
-# scripts/setup.sh, rust/src/native_binary.rs and src/bun/native-binary.ts.
+# scripts/setup.sh and rust/src/native_binary.rs.
 
 name: native
 

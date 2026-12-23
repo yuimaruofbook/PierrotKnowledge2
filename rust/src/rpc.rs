@@ -1,4 +1,4 @@
-//! RPC handlers the browser interface calls (`src/bun/rpc.ts`).
+//! RPC handlers the browser interface calls.
 //!
 //! Thin by design: every handler delegates to `Workspace`, which is also what
 //! the MCP server drives. Method names and JSON shapes are the contract in

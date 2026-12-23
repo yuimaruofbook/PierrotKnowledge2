@@ -1,5 +1,4 @@
-//! The interface, served to a browser you already have open
-//! (`src/bun/ui-server.ts`).
+//! The interface, served to a browser you already have open.
 //!
 //! This process can read and write every file in the bundle and answers HTTP,
 //! so two locks are not optional:

@@ -10,7 +10,7 @@
  * The mix below is what one ingest-and-answer cycle looks like through the
  * tools an agent really calls, taken from AGENTS.md's prescribed order.
  *
- *   bun run scripts/bench/workload.ts <bundle> [cycles] [--exe <path>]
+ *   bun run scripts/bench/workload.ts <bundle> [cycles] [--exe <okf-mcp>]
  */
 
 import { spawn } from "child_process";
@@ -20,19 +20,20 @@ const args = process.argv.slice(2);
 const bundle = args[0];
 const cycles = Number(args[1] ?? 20);
 const exeFlag = args.indexOf("--exe");
-const exe = exeFlag === -1 ? null : args[exeFlag + 1];
+const exe =
+  exeFlag === -1
+    ? resolve(import.meta.dir, "../../build/headless", process.platform === "win32" ? "okf-mcp.exe" : "okf-mcp")
+    : args[exeFlag + 1];
 
-if (!bundle) {
-  console.error("usage: workload.ts <bundle> [cycles] [--exe <compiled>]");
+if (!bundle || !exe) {
+  console.error("usage: workload.ts <bundle> [cycles] [--exe <okf-mcp>]");
   process.exit(2);
 }
 
-const child = exe
-  ? spawn(exe, [], { env: { ...process.env, OKF_BUNDLE: resolve(bundle) }, stdio: ["pipe", "pipe", "pipe"] })
-  : spawn("bun", ["run", resolve(import.meta.dir, "../../src/bun/mcp/standalone.ts")], {
-      env: { ...process.env, OKF_BUNDLE: resolve(bundle) },
-      stdio: ["pipe", "pipe", "pipe"],
-    });
+const child = spawn(exe, [], {
+  env: { ...process.env, OKF_BUNDLE: resolve(bundle) },
+  stdio: ["pipe", "pipe", "pipe"],
+});
 
 let buffer = "";
 let nextId = 1;
@@ -150,7 +151,6 @@ const mean = samples.length ? samples.reduce((a, b) => a + b, 0) / samples.lengt
 console.log(
   JSON.stringify(
     {
-      mode: exe ? "compiled binary" : "bun run",
       cycles,
       toolCalls: nextId - 1,
       seconds: Math.round(elapsed * 10) / 10,

@@ -19,7 +19,6 @@
 
 import { mkdir, rm, cp, writeFile } from "fs/promises";
 import { join, resolve } from "path";
-import { EXECUTABLE_PATHS } from "../src/bun/update";
 import { normalizeZipPermissions, readZipPermissions } from "./zip-permissions";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -55,12 +54,22 @@ const INCLUDE = [
   "PierrotKnowledge2.bat",
   "PierrotKnowledge2",
   ".gitignore",
-  // The Rust port's sources, entry by entry rather than `rust/`: an update
+  // The server's sources, entry by entry rather than `rust/`: an update
   // replaces each listed entry wholesale, and `rust/target` is gigabytes of a
   // developer's build cache, not something a release owns.
   "rust/Cargo.toml",
   "rust/Cargo.lock",
   "rust/src",
+];
+
+/** Run directly on macOS and Linux; the same list as `rust/src/update.rs`. */
+const EXECUTABLE_PATHS = [
+  "PierrotKnowledge2",
+  "SETUP.command",
+  "UNINSTALL.command",
+  "UPDATE.command",
+  "scripts/setup.sh",
+  "scripts/uninstall.sh",
 ];
 
 const args = process.argv.slice(2);

@@ -1,4 +1,4 @@
-//! Filesystem watching (`src/bun/watch.ts`).
+//! Filesystem watching.
 //!
 //! The symmetry principle only holds if an edit made outside the app is
 //! indistinguishable from one made inside it. Without a watcher, a file an

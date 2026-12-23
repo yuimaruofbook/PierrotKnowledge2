@@ -2,9 +2,9 @@
 #
 # One-touch setup for PierrotKnowledge2 on macOS and Linux.
 #
-# Installs Bun if missing, installs dependencies, generates the icon, builds the
-# interface, creates a starter knowledge bundle, and puts a launcher on the
-# Desktop.
+# Installs the two executables (built with cargo when a Rust toolchain is here,
+# otherwise downloaded from this version's release and verified), creates a
+# starter knowledge bundle, and puts a launcher on the Desktop.
 #
 # Safe to re-run: every step checks before it acts.
 #
@@ -13,6 +13,7 @@
 # resident against 135 MB for the identical interface in a tab.
 #
 #   bash scripts/setup.sh [--bundle PATH] [--no-shortcut] [--connect]
+#   bash scripts/setup.sh --binaries-only    install the executables and stop
 #
 # `bash scripts/setup.sh` rather than `./scripts/setup.sh`: the release zip is
 # built on Windows and carries no Unix permission bits, so nothing in a fresh
@@ -26,6 +27,7 @@ APP_NAME="PierrotKnowledge2"
 BUNDLE_PATH=""
 NO_SHORTCUT=0
 CONNECT=0
+BINARIES_ONLY=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -39,6 +41,7 @@ while [ $# -gt 0 ]; do
       BUNDLE_PATH="$2"; shift; shift ;;
     --no-shortcut) NO_SHORTCUT=1; shift ;;
     --connect)     CONNECT=1; shift ;;
+    --binaries-only) BINARIES_ONLY=1; shift ;;
     -h|--help)     sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
@@ -61,7 +64,7 @@ warn() { printf '    \033[33m%s\033[0m\n' "$1"; }
 # cheapest fix: setup is the first thing they run, via `bash scripts/setup.sh`,
 # which needs no bit of its own.
 #
-# Kept in step with EXECUTABLE_PATHS in src/bun/update.ts, which does the same
+# Kept in step with EXECUTABLE_PATHS in rust/src/update.rs, which does the same
 # after an update replaces these files.
 for f in \
   "$PROJECT_ROOT/PierrotKnowledge2" \
@@ -87,13 +90,12 @@ if [ "$(uname -s)" = "Darwin" ] && command -v xattr >/dev/null 2>&1; then
   xattr -dr com.apple.quarantine "$PROJECT_ROOT" 2>/dev/null || true
 fi
 
-# --- Rust build: what lets this install run without Bun ----------------------
+# --- the executables ---------------------------------------------------------
 
 # The release carries the built interface and icon; the two executables come
 # from cargo when a Rust toolchain is here, or else from this version's GitHub
 # release, used only if they match the digest GitHub computed and start on this
-# machine. Any failure falls back to the Bun path below, so setup never needs
-# more than it did before. OKF_BUILD=bun forces that path.
+# machine.
 native_platform() {
   case "$(uname -s)-$(uname -m)" in
     Darwin-arm64)  echo macos-arm64 ;;
@@ -108,13 +110,17 @@ native_platform() {
 # is off, so every step checks its own result.
 install_native() {
   local bin="$1" target="$PROJECT_ROOT/build/$2/$1"
-  local staged="$target.download" plat name version tag digest="" actual
+  local staged="$target.download" built=0 plat name version tag digest="" actual
   mkdir -p "$(dirname "$target")" || return 1
-  if command -v cargo >/dev/null 2>&1 && [ -f "$PROJECT_ROOT/rust/Cargo.toml" ]; then
-    cargo build --release --manifest-path "$PROJECT_ROOT/rust/Cargo.toml" --bin "$bin" \
-      && cp "$PROJECT_ROOT/rust/target/release/$bin" "$staged" \
-      || { note "Rust 版の $bin をビルドできませんでした"; return 1; }
-  else
+  if [ "$USE_CARGO" = "1" ]; then
+    if cargo build --release --manifest-path "$PROJECT_ROOT/rust/Cargo.toml" --bin "$bin"; then
+      cp "$PROJECT_ROOT/rust/target/release/$bin" "$staged" || return 1
+      built=1
+    else
+      warn "cargo でビルドできませんでした。公開版をダウンロードします"
+    fi
+  fi
+  if [ "$built" != "1" ]; then
     plat="$(native_platform)" || { note "$(uname -s)-$(uname -m) 向けのビルド済みバイナリはありません"; return 1; }
     name="$bin-$plat"
     version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$PROJECT_ROOT/package.json" | head -n 1)"
@@ -153,77 +159,35 @@ install_native() {
   mv -f "$staged" "$target"
 }
 
-NATIVE=0
 OKF="$PROJECT_ROOT/build/cli/okf"
-if [ "${OKF_BUILD:-}" != "bun" ]; then
-  step "Installing the Rust build (no Bun needed)"
-  if [ ! -f "$PROJECT_ROOT/src/mainview/dist/index.html" ]; then
-    note "画面のビルドが同梱されていないため、Bun で組み立てます"
-  # Agents spawn the headless server by path; without it their configs would
-  # name `bun run`, which a Bun-free machine cannot start.
-  elif install_native okf cli && install_native okf-mcp headless; then
-    NATIVE=1
-    ok "Rust: $OKF"
-  fi
+USE_CARGO=0
+if command -v cargo >/dev/null 2>&1 && [ -f "$PROJECT_ROOT/rust/Cargo.toml" ]; then
+  USE_CARGO=1
 fi
-
-# --- Bun ---------------------------------------------------------------------
-
-if [ "$NATIVE" != "1" ]; then
-step "Checking for Bun"
-
-if ! command -v bun >/dev/null 2>&1; then
-  # A fresh install is not on PATH until the shell restarts.
-  if [ -x "$HOME/.bun/bin/bun" ]; then
-    export PATH="$HOME/.bun/bin:$PATH"
+# A git checkout: the page is compiled into the executable, so it has to exist
+# first. Without Bun to build it, take the release's executable.
+if [ "$USE_CARGO" = "1" ] && [ ! -f "$PROJECT_ROOT/src/mainview/dist/index.html" ]; then
+  if command -v bun >/dev/null 2>&1; then
+    step "Building the interface"
+    (cd "$PROJECT_ROOT" && bun install && bun run build:view)
   else
-    # bun.sh/install downloads with curl and unpacks with unzip, and a stock
-    # Ubuntu ships without unzip — the installer then stops halfway with a
-    # message about a tool the user never asked for. Name both up front.
-    missing=""
-    for tool in curl unzip; do
-      command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
-    done
-    if [ -n "$missing" ]; then
-      echo "Bun のインストールに必要なコマンドがありません:$missing" >&2
-      if command -v apt-get >/dev/null 2>&1; then
-        echo "  sudo apt install$missing  を実行してから、もう一度セットアップしてください。" >&2
-      elif command -v dnf >/dev/null 2>&1; then
-        echo "  sudo dnf install$missing  を実行してから、もう一度セットアップしてください。" >&2
-      else
-        echo "  パッケージマネージャーで$missing を入れてから、もう一度セットアップしてください。" >&2
-      fi
-      exit 1
-    fi
-    note "Bun not found — installing from bun.sh"
-    curl -fsSL https://bun.sh/install | bash
-    export PATH="$HOME/.bun/bin:$PATH"
+    USE_CARGO=0
   fi
 fi
 
-command -v bun >/dev/null 2>&1 || {
-  echo "Bun installed but not on PATH. Open a new terminal and re-run." >&2
+step "Installing the executables"
+# Agents spawn the headless server by path.
+if ! { install_native okf cli && install_native okf-mcp headless; }; then
+  echo "実行ファイルを用意できませんでした。ネットワークを確認して、もう一度実行してください。" >&2
+  echo "  直接ダウンロード: https://github.com/yuimaruofbook/PierrotKnowledge2/releases" >&2
   exit 1
-}
-
-ok "Bun: $(command -v bun) ($(bun --version))"
 fi
+ok "$OKF"
+[ "$BINARIES_ONLY" = "1" ] && exit 0
 
 cd "$PROJECT_ROOT"
 
-# --- dependencies ------------------------------------------------------------
-
-# The Rust build needs none of this: the release ships the page and the icon.
-if [ "$NATIVE" != "1" ]; then
-step "Installing dependencies"
-bun install
-ok "Dependencies installed"
-
 # --- icon --------------------------------------------------------------------
-
-step "Generating application icon"
-bun run scripts/make-icon.ts
-fi
 
 # iconutil turns the .iconset into a real .icns; it ships with Xcode's command
 # line tools, so its absence is a missing nicety rather than a failure.
@@ -233,24 +197,6 @@ else
   ok "assets/icon.png"
 fi
 
-# --- build -------------------------------------------------------------------
-
-LAUNCH_CMD=""
-
-# The view and nothing else: no runtime to package, no WebView to embed, so
-# this is seconds rather than the minutes packaging used to take.
-#
-# LAUNCH_MODE survives with one value because the launcher block and the
-# summary both read it, and because "no interface at all" is still reachable by
-# not running this script (see `bun run build:headless`).
-LAUNCH_MODE="web"
-
-if [ "$NATIVE" != "1" ]; then
-step "Building the interface"
-bun run build:view
-ok "Interface ready (127.0.0.1, opens in your browser)"
-fi
-
 # --- starter bundle ----------------------------------------------------------
 
 if [ -z "$BUNDLE_PATH" ]; then
@@ -258,11 +204,7 @@ if [ -z "$BUNDLE_PATH" ]; then
 fi
 
 step "Preparing knowledge bundle at $BUNDLE_PATH"
-if [ "$NATIVE" = "1" ]; then
-  "$OKF" init-bundle "$BUNDLE_PATH"
-else
-  bun run scripts/init-bundle.ts "$BUNDLE_PATH"
-fi
+"$OKF" init-bundle "$BUNDLE_PATH"
 
 # The launcher is a real script in the install directory, and every shortcut
 # just runs it.
@@ -274,23 +216,21 @@ fi
 #
 # The bundle is baked in deliberately: without it the CLI falls back to
 # whatever the last session opened, which on a first run is nothing at all.
-if [ "$LAUNCH_MODE" = "web" ]; then
-  LAUNCH_SCRIPT="$PROJECT_ROOT/.launch-ui.sh"
-  {
-    printf '#!/usr/bin/env bash\n'
-    printf '# Written by scripts/setup.sh. Re-run setup to point it elsewhere.\n'
-    printf 'set -euo pipefail\n'
-    printf 'cd %s\n' "$(quote "$PROJECT_ROOT")"
-    printf 'exec ./%s ui --bundle %s\n' "$APP_NAME" "$(quote "$BUNDLE_PATH")"
-  } > "$LAUNCH_SCRIPT"
-  chmod +x "$LAUNCH_SCRIPT"
-fi
+LAUNCH_SCRIPT="$PROJECT_ROOT/.launch-ui.sh"
+{
+  printf '#!/usr/bin/env bash\n'
+  printf '# Written by scripts/setup.sh. Re-run setup to point it elsewhere.\n'
+  printf 'set -euo pipefail\n'
+  printf 'cd %s\n' "$(quote "$PROJECT_ROOT")"
+  printf 'exec ./%s ui --bundle %s\n' "$APP_NAME" "$(quote "$BUNDLE_PATH")"
+} > "$LAUNCH_SCRIPT"
+chmod +x "$LAUNCH_SCRIPT"
 
 # --- desktop launcher --------------------------------------------------------
 
 # Ask the desktop where its desktop is before assuming English: a Japanese
 # GNOME uses ~/デスクトップ, a Spanish one ~/Escritorio. Uninstall reads the same
-# setting (see desktopDirectories in src/bun/uninstall.ts), so a launcher put
+# setting (see desktopDirectories in rust/src/uninstall.rs), so a launcher put
 # here is one it can find again.
 DESKTOP=""
 if command -v xdg-user-dir >/dev/null 2>&1; then
@@ -369,11 +309,8 @@ fi
 
 # --- MCP registration --------------------------------------------------------
 
-# Written by the app rather than by this script. A hand-rolled copy here drifted
-# once already — it hard-coded `"command": "bun"`, which a GUI-launched agent
-# host on macOS cannot resolve, because launchd's PATH never contains
-# ~/.bun/bin. `mcp-config` emits whatever serverSpecFor decides, which is the
-# compiled binary when one exists and an absolute Bun path otherwise.
+# Written by the app rather than by this script: `mcp-config` emits whatever
+# the one-press connection would write, so the two cannot drift apart.
 step "Writing MCP configuration"
 
 MCP_PATH="$PROJECT_ROOT/mcp-config.json"
@@ -383,7 +320,7 @@ MCP_PATH="$PROJECT_ROOT/mcp-config.json"
 # --bundle, a broken build after an update — leaves an empty file where the
 # working config the user was told to copy from used to be.
 MCP_TMP="$MCP_PATH.tmp.$$"
-if if [ "$NATIVE" = "1" ]; then "$OKF" mcp-config --bundle "$BUNDLE_PATH"; else bun run src/bun/cli/main.ts mcp-config --bundle "$BUNDLE_PATH"; fi > "$MCP_TMP"; then
+if "$OKF" mcp-config --bundle "$BUNDLE_PATH" > "$MCP_TMP"; then
   mv "$MCP_TMP" "$MCP_PATH"
   ok "$MCP_PATH"
 else
@@ -395,9 +332,9 @@ fi
 CONNECTED=""
 if [ "$CONNECT" = "1" ]; then
   step "Connecting agent runtimes (--connect)"
-  # Detection and merging both live in connect-agent.ts, so this script never
+  # Detection and merging both live in `okf connect-agent`, so this script never
   # has to know which hosts exist or what shape each one's config is.
-  if if [ "$NATIVE" = "1" ]; then "$OKF" connect-agent --all "$BUNDLE_PATH"; else bun run scripts/connect-agent.ts --all "$BUNDLE_PATH"; fi; then
+  if "$OKF" connect-agent --all "$BUNDLE_PATH"; then
     CONNECTED="done"
   else
     warn "Some runtimes could not be connected — see the messages above"

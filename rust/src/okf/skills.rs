@@ -1,5 +1,4 @@
-//! SkillSpace: discovery and on-demand loading of the `skills/` layer
-//! (`src/bun/okf/skills.ts`).
+//! SkillSpace: discovery and on-demand loading of the `skills/` layer.
 //!
 //! The design goal is that having many skills costs almost nothing until one
 //! is used, so three tiers are kept strictly apart:

@@ -1,5 +1,4 @@
-//! Connecting this app's MCP server to other agent runtimes
-//! (`src/bun/connect/`).
+//! Connecting this app's MCP server to other agent runtimes.
 
 pub mod jsjson;
 pub mod merge;

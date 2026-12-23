@@ -1,4 +1,4 @@
-//! Session state that survives a restart (`src/bun/state.ts`).
+//! Session state that survives a restart.
 //!
 //! Without this the app opens blank every launch and the first thing a user
 //! has to do, every single time, is find their folder again. The knowledge base

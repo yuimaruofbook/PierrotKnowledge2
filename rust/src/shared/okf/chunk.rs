@@ -1,4 +1,4 @@
-//! Splitting a concept body into retrievable chunks (`src/shared/okf/chunk.ts`).
+//! Splitting a concept body into retrievable chunks.
 //!
 //! Whole-document retrieval is the wrong granularity for RAG: a long page
 //! returns mostly irrelevant text and crowds the context window. Headings are

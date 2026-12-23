@@ -1,5 +1,4 @@
-//! Know-how: short lessons one agent leaves for the next
-//! (`src/shared/okf/knowhow.ts`).
+//! Know-how: short lessons one agent leaves for the next.
 //!
 //! Lighter than a skill. A skill is a procedure you open and follow; a
 //! know-how note is one thing learned the hard way, small enough that a

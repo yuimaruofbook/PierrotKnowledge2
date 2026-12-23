@@ -34,18 +34,6 @@ async function dirSize(path: string): Promise<number> {
   return total;
 }
 
-async function bundleSize(entrypoint: string): Promise<number> {
-  const built = await Bun.build({
-    entrypoints: [join(ROOT, entrypoint)],
-    target: "bun",
-    minify: true,
-  });
-  if (!built.success) throw new AggregateError(built.logs, `Failed to bundle ${entrypoint}`);
-  let total = 0;
-  for (const output of built.outputs) total += output.size;
-  return total;
-}
-
 interface Row {
   label: string;
   bytes: number;
@@ -53,14 +41,6 @@ interface Row {
 }
 
 const rows: Row[] = [];
-
-// The Bun side, as it ships. There is no packaged main process any more —
-// `okf ui` runs from source, and this is what an agent host spawns.
-rows.push({
-  label: "MCP server (standalone)",
-  bytes: await bundleSize("src/bun/mcp/standalone.ts"),
-  note: "our own code, nothing bundled around it",
-});
 
 const view = await dirSize(join(ROOT, "src/mainview/dist"));
 rows.push({
@@ -76,14 +56,10 @@ rows.push({
   note: icons === 0 ? "not generated — run `bun run icon`" : "png + ico + iconset",
 });
 
-// The compiled headless server: the only artefact that carries a Bun runtime.
-const build = await dirSize(join(ROOT, "build", "headless"));
-if (build > 0) {
-  rows.push({
-    label: "Headless binary",
-    bytes: build,
-    note: "build/headless — includes the Bun runtime",
-  });
+// The programs: the server an agent spawns, and the CLI with the page inside.
+for (const [label, dir] of [["okf-mcp", "headless"], ["okf", "cli"]] as const) {
+  const bytes = await dirSize(join(ROOT, "build", dir));
+  rows.push({ label, bytes, note: bytes === 0 ? `not installed — run \`bun run build:${dir}\`` : `build/${dir}` });
 }
 
 const width = Math.max(...rows.map((row) => row.label.length));
@@ -93,7 +69,3 @@ for (const row of rows) {
   console.log(`  ${row.label.padEnd(width)}  ${size}   ${row.note ?? ""}`);
 }
 console.log("");
-
-if (build === 0) {
-  console.log("  Headless size needs a build: `bun run build:headless`\n");
-}

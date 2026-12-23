@@ -33,7 +33,7 @@ From install to daily use. **This page is enough to work with the app.**
 
 ## 1. Install
 
-Requires [Bun](https://bun.sh).
+Nothing to install first.
 
 ### Windows
 
@@ -41,8 +41,8 @@ Requires [Bun](https://bun.sh).
 SETUP.bat
 ```
 
-Installs dependencies, builds, creates a desktop shortcut and scaffolds a
-bundle. `SETUP.bat -Connect` also writes this app into your agent host's
+Downloads and verifies the two programs (or builds them, if you have `cargo`),
+creates a desktop shortcut and scaffolds a bundle. `SETUP.bat -Connect` also writes this app into your agent host's
 configuration.
 
 ### macOS / Linux
@@ -53,18 +53,19 @@ bash SETUP.command            # add --connect to register with agent hosts
 
 `bash`, not `./`: the zip carries no Unix permission bits, so nothing is
 executable yet. Setup restores them and clears macOS's quarantine flag, so
-double-clicking works from then on. Bun is installed if it is missing.
+double-clicking works from then on.
 
 ### Building pieces individually
 
+For development, with [Bun](https://bun.sh) and a Rust toolchain:
+
 ```bash
-bun run build:view      # the page the interface serves
-bun run build:headless  # the MCP server an agent spawns (single executable)
-bun run build:cli       # single-file `okf` executable
+bun run build:view   # the page the interface serves
+bun run build:cli    # both programs, okf and okf-mcp, from this source
 ```
 
-> **After changing source, rebuild whichever mode you use.** `build:view` for
-> the interface, `build:headless` for agents. Neither reaches the other.
+> **After changing source, rebuild what you changed.** `build:view` for the
+> page, `build:cli` for the server and the commands.
 
 ---
 
@@ -88,8 +89,7 @@ okf ui
 ```
 
 Starts on `127.0.0.1`, prints a URL carrying a token for this run, and opens
-it. **About 60 MB resident** (11 MB server + 49 MB browser tab; the Bun server
-was 86 MB) against the desktop build's 633 MB — about a tenth, for exactly the
+it. **About 60 MB resident** (11 MB server + 49 MB browser tab) against the desktop build's 633 MB — about a tenth, for exactly the
 same interface.
 
 - Never exposed to the network (loopback only)
@@ -106,12 +106,12 @@ same interface.
 **Agents run headless, always.** Claude Code, Codex, opencode and Hermes each
 spawn this binary themselves and talk to it over stdio:
 
-```bash
-bun run build:headless   # builds build/headless/okf-mcp.exe
+```
+build/headless/okf-mcp.exe      # installed by setup
 ```
 
 - **One process with no page attached** — that is the 9 MB against 60 MB.
-- **Self-contained**: no Bun install, nothing on `PATH`. It runs from whatever
+- **Self-contained**: no runtime to install, nothing on `PATH`. It runs from whatever
   environment the agent host happens to start it in.
 - Register it from the connections panel — **すべてのエージェントに登録** —
   which writes this binary's path into each host's own config.
@@ -120,12 +120,11 @@ bun run build:headless   # builds build/headless/okf-mcp.exe
 > browser, not MCP; there is not a single tool there for an agent to call.
 > Headless, in turn, serves no page. **The two meet in the files.**
 
-> **Without the binary it falls back.** Registering before building writes
-> `bun run …/standalone.ts` instead. That works only where the agent host's own
-> environment has Bun on `PATH`, which a GUI-launched host often does not.
-> `SETUP.bat -Connect` builds it for you.
+> **Registered with 0.11 or earlier?** An entry that starts
+> `bun run …/standalone.ts` still works where Bun is installed. Register again
+> to replace it with the binary.
 
-> **The build fails while an agent is connected.** Windows will not replace a
+> **Replacing it fails while an agent is connected.** Windows will not replace a
 > running executable. It says so and stops; end that agent's session and run it
 > again. The binary already installed keeps working in the meantime.
 
@@ -584,7 +583,7 @@ Long work can be handed to an RMUX session (`okf rmux setup` → `run` →
 | Symptom | Fix |
 |---|---|
 | **Changed the source but the UI is the same** | Run `bun run build:view`, then reload the page. `ui` serves what is in `src/mainview/dist` |
-| **Changed the source but an agent sees the old behaviour** | Run `bun run build:headless` and restart the agent's session — it spawned the old binary |
+| **Changed the source but an agent sees the old behaviour** | Run `bun run build:cli` and restart the agent's session — it spawned the old binary |
 | The `ui` server will not start | Another run may hold the port. `Ctrl+C` the old console, or pass `--port` |
 | Mojibake | Save the file again; reads and writes are pinned to UTF-8 |
 | Search results are stale | **再構築** (Rebuild) |

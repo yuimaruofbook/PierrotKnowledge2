@@ -1,5 +1,4 @@
-//! Removing this application, without removing what it was holding
-//! (`src/bun/uninstall.ts`).
+//! Removing this application, without removing what it was holding.
 //!
 //! Uninstalling is the most dangerous thing here. The knowledge bundle is
 //! ordinary files in an ordinary folder, and a folder is exactly what an

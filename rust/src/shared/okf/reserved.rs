@@ -1,5 +1,4 @@
-//! The two reserved files, `index.md` (OKF §8) and `log.md` (OKF §9)
-//! (`src/shared/okf/reserved.ts`).
+//! The two reserved files, `index.md` (OKF §8) and `log.md` (OKF §9).
 //!
 //! Both are plain Markdown with no frontmatter (the one exception the spec
 //! allows is an `okf_version` key on the bundle-root `index.md`). Neither uses a

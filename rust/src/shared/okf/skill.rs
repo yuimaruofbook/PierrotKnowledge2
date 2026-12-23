@@ -1,5 +1,4 @@
-//! Skills: reusable procedure documents an agent loads only when it needs them
-//! (`src/shared/okf/skill.ts`).
+//! Skills: reusable procedure documents an agent loads only when it needs them.
 //!
 //! A Skill is a folder under `skills/` holding a `SKILL.md`. The frontmatter
 //! carries `name` and `description`; everything else is prose. `description` is

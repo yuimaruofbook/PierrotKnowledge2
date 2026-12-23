@@ -1,7 +1,7 @@
 /**
  * What registering with every agent at once reports back.
  *
- * The writing is Bun-only — it edits other tools' config files and spawns
+ * The writing happens in the server — it edits other tools' config files and spawns
  * their CLIs — but the panel renders the report, so the shape lives here
  * rather than being imported across the process boundary.
  */

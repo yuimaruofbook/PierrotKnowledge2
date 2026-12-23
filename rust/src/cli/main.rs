@@ -1,4 +1,4 @@
-//! `okf` — the command-line surface, for agents (`src/bun/cli/main.ts`).
+//! `okf` — the command-line surface, for agents.
 //!
 //! Built on the MCP tool table rather than beside it: every tool becomes a
 //! subcommand automatically, so the two can never disagree about what exists.
@@ -13,11 +13,11 @@ use crate::cli::install::{ask_consent, rebuild_native};
 use crate::cli::args::{build_tool_args, parse_argv, FlagValue, ParsedArgs, ToolSchema};
 use crate::cli::rmux::{
     agent_workspace_plan, capabilities, diagnose, has_session, is_broken_install, job_plan, kill_session,
-    list_sessions, list_windows, native_pane_shell, okf_pane_command, pane_snapshot, parse_collected,
+    list_sessions, list_windows, native_pane_shell, pane_snapshot, quote_for_pane, parse_collected,
     parse_snapshot, render_plan, send_keys, window_target, RmuxCommand, MAIN_WINDOW, RMUX_SESSION, WATCH_WINDOW,
 };
 use crate::connect::targets::{
-    find_install_root, headless_binary_path, render_server_config, resolve_command,
+    find_install_root, render_server_config, resolve_command,
     server_command_line, ConfigFormat,
 };
 use crate::mcp::tools::{call_tool, TOOLS};
@@ -68,7 +68,12 @@ fn self_name() -> String {
     format!("{}{APP_NAME}", if cfg!(windows) { ".\\" } else { "./" })
 }
 
-const REBUILD_HINT: &str = "  bun install\n  bun run build:view       # 画面（Web UI）\n  bun run build:headless   # エージェントが起動する MCP サーバー（使っている場合）";
+/// Brings `build/` level with the installed version (what `--rebuild` does).
+const REBUILD_HINT: &str = if cfg!(windows) {
+    "  powershell -ExecutionPolicy Bypass -File scripts\\setup.ps1 -BinariesOnly"
+} else {
+    "  bash scripts/setup.sh --binaries-only"
+};
 
 fn command_name(tool: &str) -> String {
     tool.replace('_', "-")
@@ -338,9 +343,11 @@ fn run_rmux(command: &RmuxCommand) -> RmuxOutcome {
     RmuxOutcome { ok, output }
 }
 
+/// The command a pane uses to invoke this same CLI. By its full path: a
+/// pane's PATH need not hold it.
 fn pane_okf() -> String {
     let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
-    okf_pane_command(None, &exe, native_pane_shell())
+    quote_for_pane(&exe, native_pane_shell())
 }
 
 fn handle_rmux(parsed: &ParsedArgs, bundle: Option<&str>) -> i32 {
@@ -783,14 +790,12 @@ fn update_flow(
     out(&format!("\n次に実行してください:\n{REBUILD_HINT}"));
 
     // The failure this prevents: an update that appears to do nothing. `build/`
-    // is not replaced by an update, and compiled artefacts are preferred over
-    // the source that was just replaced.
+    // is not replaced by an update, and it holds the programs that run.
     let stale = stale_compiled_artifacts(install_dir);
     if !stale.is_empty() {
-        out("\n⚠ 次のバイナリは古いままです。再ビルドするまで、更新後のコードは動きません:");
+        out("\n⚠ 次のバイナリは古いままです。上のコマンドを実行するまで、更新前の版が動きます:");
         for artefact in &stale {
-            out(&format!("  {}", artefact.path));
-            out(&format!("    → {}", artefact.rebuild));
+            out(&format!("  {artefact}"));
         }
     }
 
@@ -904,8 +909,7 @@ fn project_root() -> String {
     if let Some(root) = find_install_root(None) {
         return root;
     }
-    // Compiled to build/cli/okf.exe -> root (the TS falls back to its own
-    // source tree the same way).
+    // Installed at build/cli/okf.exe -> root.
     let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
     nodepath::resolve(&[&nodepath::dirname(&exe), "..", ".."])
 }
@@ -946,10 +950,6 @@ fn print_mcp_config(parsed: &ParsedArgs, bundle: Option<&str>) -> i32 {
     // command into a config file must not pick it up.
     if asked == "command" {
         err(&format!("\nOKF_BUNDLE={}", bundle.replace('\\', "/")));
-    }
-    let from_source = Path::new(&nodepath::join(&[&root, "src", "bun", "mcp", "standalone.ts"])).exists();
-    if from_source && !Path::new(&headless_binary_path(&root)).exists() {
-        err("\n※ ヘッドレスの実行ファイルが未ビルドのため、bun 経由の起動になっています。\n  `bun run build:headless` を実行すると、Bun のインストールに依存しない形になります。");
     }
 
     EXIT_OK
@@ -1137,7 +1137,7 @@ pub fn run<S: AsRef<str>>(argv: &[S]) -> i32 {
             parsed.flag("connect").is_some_and(FlagValue::is_true),
         );
     }
-    // Plumbing for setup, which otherwise needs Bun for these two; unlisted in `--help`.
+    // Plumbing for setup; unlisted in `--help`.
     if command == "init-bundle" {
         let Some(path) = parsed.positional.get(1) else {
             err("usage: okf init-bundle <bundle-path>");

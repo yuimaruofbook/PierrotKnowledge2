@@ -1,5 +1,4 @@
-//! LoopSpace: loop designs and their run history, one file per design
-//! (`src/bun/okf/loops.ts`).
+//! LoopSpace: loop designs and their run history, one file per design.
 //!
 //! Four guarantees:
 //!

@@ -204,22 +204,17 @@ okf rmux doctor    → capabilities の JSON
 okf rmux kill      → セッション終了（残留なし）
 ```
 
-ソースからの実行と `build:cli` のバイナリ、**両方**で確認しています。
-
 実機でしか分からなかった落とし穴が 5 つあり、いずれも修正済みです。
 
 1. **`send-keys` の中身をクォートしてはいけない。**
    rmux は直接 spawn しており間にシェルが無いため、付けたクォートが
    そのままペインのプロンプトに文字として届きます。
-   （症状: `'bun' は…認識されていません`）
+   （症状: `'okf' は…認識されていません`）
 2. **ペインのシェルはプラットフォーム既定** — Windows では `cmd.exe` です。
    コマンドに埋め込むパスは `cmd` なら `"…"`、POSIX なら `'…'`。
    環境変数も `set "N=v"` と `export N='v'` で異なります。
-3. **コンパイル後は `process.argv[1]` が実在しない仮想パス**
-   （`B:/~BUN/root/okf`）になります。これを `bun run` に渡すと
-   `Module not found` で失敗するため、バイナリ自身を呼びます。
-   判定は `process.execPath`（ソース実行なら `bun`）で行います
-   — `existsSync` は Bun の仮想 FS が `true` を返すため**使えません**。
+3. **ペインの PATH に `okf` があるとは限りません。** 実行ファイル自身の
+   フルパスで呼びます。
 4. **`split-window` はペイン幅を半分にする。** 実測 200 → 99 桁。
    これが「出力が読めない」の正体でした。ウィンドウなら全幅のままです。
 5. **`wait-pane --text` は完了判定に使えない。**
@@ -230,7 +225,7 @@ okf rmux kill      → セッション終了（残留なし）
 
 コマンド列自体は [rmux.io の公式ドキュメント](https://rmux.io/docs/get-started/)から
 取ったもので、記憶で書いていません。引数の並びとクォートは
-`test/cli.test.ts` で**両シェル分**データとしてテストしています。
+`rust/src/cli/rmux.rs` で**両シェル分**データとしてテストしています。
 
 ---
 
@@ -239,8 +234,7 @@ okf rmux kill      → セッション終了（残留なし）
 ### okf CLI
 
 ```bash
-bun run build:cli        # 単一実行ファイル build/cli/okf（Bun 不要）
-bun run okf -- --help    # ソースから直接
+bun run build:cli        # このソースから build/cli/okf を作る（要 cargo。無ければ取得）
 ```
 
 ### RMUX

@@ -553,7 +553,7 @@ export class Editor {
     const path = this.current?.path ?? "";
 
     // A base is drawn from what is on disk, not from the buffer: the view is
-    // computed on the Bun side, and `main.ts` saves before switching here.
+    // computed by the server, and `main.ts` saves before switching here.
     if (isBasePath(path)) {
       this.options.preview.classList.remove("canvas-root");
       this.options.renderBase(this.options.preview, path);

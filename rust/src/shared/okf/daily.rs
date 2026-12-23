@@ -1,5 +1,4 @@
-//! Daily notes: one dated page per day, and the task lines written in it
-//! (`src/shared/okf/daily.ts`).
+//! Daily notes: one dated page per day, and the task lines written in it.
 //!
 //! A daily note is a capture surface: you write without deciding where anything
 //! belongs. They live in `wiki/daily/` and are ordinary concepts, so "what did

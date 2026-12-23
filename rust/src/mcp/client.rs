@@ -1,4 +1,4 @@
-//! MCP client over stdio (`src/bun/mcp/client.ts`): the mirror of
+//! MCP client over stdio: the mirror of
 //! `stdio.rs`, connecting this app *to* other people's MCP servers.
 //!
 //! Requests are made one at a time by the UI loop, so one reader thread and

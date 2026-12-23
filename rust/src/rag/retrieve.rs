@@ -1,5 +1,4 @@
-//! Retrieval: turning a query into context an agent can actually use
-//! (`src/bun/rag/retrieve.ts`).
+//! Retrieval: turning a query into context an agent can actually use.
 //!
 //! `search` answers "which pages match". Retrieval answers "what should I put
 //! in the model's context": passages are deduplicated, kept within a budget,

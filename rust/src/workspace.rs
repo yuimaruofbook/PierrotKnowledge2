@@ -1,5 +1,4 @@
-//! The application core: one open bundle, its search index, and its watcher
-//! (`src/bun/workspace.ts`).
+//! The application core: one open bundle, its search index, and its watcher.
 //!
 //! Both front ends drive this same object, which is what makes human and agent
 //! edits symmetric: one write path, one layer check, one index update.
@@ -503,12 +502,6 @@ impl Workspace {
 
         for path in &external {
             let Some(bundle) = self.bundle.as_mut() else { return };
-            // skills/ and loops/ are procedures and work logs, not knowledge:
-            // the concept scan leaves them out, and the TS refresh forgets to,
-            // which would index a loop file as soon as the watcher saw it.
-            if bundle.paths.is_subsystem_path(path) {
-                continue;
-            }
             let id = id_of(bundle, path);
             let before = bundle.get_concept(&id).map(|c| c.id.clone());
             match bundle.refresh(path) {

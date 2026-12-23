@@ -1,5 +1,4 @@
-//! The knowledge-graph design layer: typed relations and the graph schema
-//! (`src/shared/okf/graph-schema.ts`).
+//! The knowledge-graph design layer: typed relations and the graph schema.
 //!
 //! A concept may declare typed relations in its frontmatter
 //! (`relations: { depends_on: [topics/a, "[[b]]"] }`); each entry is a link that

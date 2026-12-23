@@ -1,15 +1,15 @@
-//! The `okf` command line (`src/bun/cli/main.ts`).
+//! The `okf` command line.
 //!
 //!   okf <command> [args] [--flag value]
 //!
-//! Exit codes: 0 ok, 1 tool error, 2 usage error. `ui` and `serve` are the Bun
-//! server and are handed to the TypeScript CLI; see `okf::cli::main`.
+//! Exit codes: 0 ok, 1 tool error, 2 usage error. `ui` and `serve`
+//! keep running until they are stopped.
 
 /// Output is UTF-8. Rust's stdout already converts to UTF-16 when it is a
 /// console, so Japanese text displays correctly there whatever the code page.
 /// What the code page still decides is how a *pipe* is read back by the next
 /// program (PowerShell decodes it with the console's output code page), and
-/// how a Bun child writes to the console. So the console is switched to UTF-8
+/// how a child process writes to the console. So the console is switched to UTF-8
 /// for the duration of the run and put back afterwards. Without a console the
 /// calls fail and nothing changes.
 #[cfg(windows)]

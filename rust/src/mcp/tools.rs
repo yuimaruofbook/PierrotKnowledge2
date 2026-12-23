@@ -1,11 +1,11 @@
-//! MCP tool surface (`src/bun/mcp/tools.ts`).
+//! MCP tool surface.
 //!
 //! Every tool goes through [`Workspace`], so an agent write is subject to the
 //! same layer rules, logging and indexing as a keystroke in the editor.
 //!
 //! Tool arguments are untyped JSON and the TS coerces them with JS rules
 //! (`String(x)`, truthiness, `typeof x === "number"`); the helpers below
-//! reproduce those so odd inputs get the same answer from both servers.
+//! reproduce those so odd inputs keep getting the same answer.
 
 use crate::okf::bundle::{DanglingRelation, WriteOptions};
 use crate::okf::error::Result;
@@ -71,9 +71,8 @@ fn json_text<T: Serialize>(value: &T) -> ToolResult {
 
 /// The tool definitions, exactly as `tools/list` returns them.
 ///
-/// Generated from the TS `TOOLS` array (key order included) so the two
-/// servers cannot drift; descriptions are long prose that agents read, and a
-/// retyped copy would be one stray character away from a different prompt.
+/// `tools.json` is the source: edit it by hand, and the handler in this file.
+/// Descriptions are prose that agents read, so a change there changes a prompt.
 pub static TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
     match serde_json::from_str::<Value>(include_str!("tools.json")) {
         Ok(Value::Array(tools)) => tools,

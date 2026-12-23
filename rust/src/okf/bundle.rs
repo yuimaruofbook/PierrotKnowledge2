@@ -1,4 +1,4 @@
-//! The OKF bundle (`src/bun/okf/bundle.ts`): an on-disk directory tree, loaded
+//! The OKF bundle: an on-disk directory tree, loaded
 //! into a concept map and a link graph.
 //!
 //! File over app: nothing here caches authoritatively. The maps are a read
@@ -294,6 +294,17 @@ impl Bundle {
         self.rebuild_backlinks();
     }
 
+    /// Whether [`reload`](Self::reload) would visit this file, so that touching
+    /// one file never lists what reopening the bundle would drop: `raw/`,
+    /// `skills/`, `loops/`, dot folders, and anything beside the wiki layer.
+    fn is_scanned(&self, rel_path: &str) -> bool {
+        let abs = nodepath::resolve(&[&self.paths.root, rel_path]);
+        is_contained(&self.paths.wiki_root(), &abs)
+            && !is_contained(&self.paths.raw_root(), &abs)
+            && !self.paths.is_subsystem_path(rel_path)
+            && !self.paths.to_wiki_rel(&abs).split('/').any(|part| part.starts_with('.'))
+    }
+
     fn rebuild_backlinks(&mut self) {
         let graph: BTreeMap<String, Vec<_>> = self
             .concepts
@@ -560,7 +571,9 @@ impl Bundle {
             known_ids: Some(&known_ids),
             wiki_dir: &self.paths.wiki_dir,
         });
-        self.index_concept(concept.clone());
+        if self.is_scanned(&concept.rel_path) {
+            self.index_concept(concept.clone());
+        }
 
         Ok(ReadFileResult {
             content,
@@ -590,14 +603,15 @@ impl Bundle {
         // bundle-wide check reflects what is on disk rather than what was
         // there at open time.
         let report = check_conformance(&self.paths.to_wiki_rel(&abs), content);
-        if report.ok {
+        let scanned = self.is_scanned(&rel);
+        if report.ok || !scanned {
             self.conformance.shift_remove(&rel);
         } else {
             self.conformance.insert(rel.clone(), report.errors.clone());
         }
 
         let mut concept: Option<ConceptDocument> = None;
-        if is_concept_path(&rel) {
+        if scanned && is_concept_path(&rel) {
             let known_ids = self.concept_ids();
             let parsed = parse_concept(ParseConceptOptions {
                 id: concept_id_from_rel_path(&self.paths.to_wiki_rel(&abs)),
@@ -642,7 +656,7 @@ impl Bundle {
             return Ok(None);
         }
 
-        if !ends_with_ascii_ci(&rel, ".md") {
+        if !ends_with_ascii_ci(&rel, ".md") || !self.is_scanned(&rel) {
             return Ok(None);
         }
 

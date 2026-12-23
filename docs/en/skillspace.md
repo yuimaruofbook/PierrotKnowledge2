@@ -57,7 +57,7 @@ skills/
 | **2** | `skill_open` | one body | The chosen procedure, plus the names of supporting files |
 | **3** | `skill_read` | one file | Only the supporting file the body pointed at |
 
-Tier 1 contains **no procedure text at all**. That is the centre of the design, so it is asserted explicitly in `test/skillspace.test.ts` rather than left as an intention.
+Tier 1 contains **no procedure text at all**. That is the centre of the design, so it is asserted explicitly in `rust/src/okf/skills.rs` rather than left as an intention.
 
 ### What the agent does
 
@@ -242,7 +242,7 @@ Local models have small context windows, so the built-in loop is stricter than t
 
 ### Verified
 
-qwen3.5:4b (4.7B, Q4_K_M) calls `skill_find` unprompted and routes correctly — asserted in the live test in `test/agent.test.ts`, which skips when no Ollama is running.
+qwen3.5:4b (4.7B, Q4_K_M) calls `skill_find` unprompted and routes correctly — checked against a live Ollama with 0.11.
 
 ---
 

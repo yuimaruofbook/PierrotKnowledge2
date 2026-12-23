@@ -61,8 +61,7 @@ bundle-root/
 4. **キャンバスを足す** — `canvas_from_links`（自動）か `canvas_write`（手書き JSON Canvas）。
    置き場所は `wiki/` の下ならどこでもよく、既定は `wiki/graph/canvases/`。
 5. **スキル・ループを足す** — `wiki/skills/<カテゴリ>/<名前>/SKILL.md`、`loop_define`。
-6. **MCP ツールを足す** — ソースの `src/bun/mcp/tools.ts`（定義と処理）と、Rust 版
-   `rust/src/mcp/tools.rs`（定義は `tools.json` を TS から再生成）。両方を同じ出力に保つ。
+6. **MCP ツールを足す** — ソースの `rust/src/mcp/tools.json`（定義）と `rust/src/mcp/tools.rs`（処理）。
 7. **この地図を更新する** — 上の 1〜6 のあと、`system_map { refresh: true }`。
 
 ## 現在の状態

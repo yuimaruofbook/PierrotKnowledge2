@@ -1,6 +1,5 @@
-//! What setup and the one-touch update need from an install, so neither has
-//! to start Bun: `init-bundle` (`scripts/init-bundle.ts`), `connect-agent`
-//! (`scripts/connect-agent.ts`), the `--confirm` question and `--rebuild`.
+//! What setup and the one-touch update need from an install: `init-bundle`,
+//! `connect-agent`, the `--confirm` question and `--rebuild`.
 
 use crate::connect::targets::{connect_all_targets, connect_target, find_target, ConnectAllOptions, ConnectOptions, TargetKind};
 use crate::native_binary::{download_native_binary, install_binary, latest_version};
@@ -131,13 +130,13 @@ pub fn rebuild_native(install_dir: &str, version: &str) -> bool {
     let mut ok = true;
     let exe = if cfg!(windows) { ".exe" } else { "" };
     for artefact in stale_compiled_artifacts(install_dir) {
-        let bin = if artefact.path.contains("headless") { "okf-mcp" } else { "okf" };
-        let staged = format!("{}.download{exe}", &artefact.path[..artefact.path.len() - exe.len()]);
-        println!("\n▶ {bin} {version} を取得: {}", artefact.path);
-        let done = download_native_binary(&source, bin, version, &staged).and_then(|()| install_binary(&staged, &artefact.path));
+        let bin = if artefact.contains("headless") { "okf-mcp" } else { "okf" };
+        let staged = format!("{}.download{exe}", &artefact[..artefact.len() - exe.len()]);
+        println!("\n▶ {bin} {version} を取得: {artefact}");
+        let done = download_native_binary(&source, bin, version, &staged).and_then(|()| install_binary(&staged, &artefact));
         if let Err(reason) = done {
             ok = false;
-            eprintln!("  失敗: {reason}\n  開発環境なら次でビルドできます: {}", artefact.rebuild);
+            eprintln!("  失敗: {reason}");
         }
     }
     if !Path::new(&nodepath::join(&[install_dir, "src", "mainview", "dist", "index.html"])).is_file() {

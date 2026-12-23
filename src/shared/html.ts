@@ -7,7 +7,7 @@
  * means the reader sees tags instead of a document.
  *
  * The *policy* — is this HTML? — lives here, free of the DOM, because both the
- * capture side (Bun) and the display side (webview) have to agree on it and a
+ * capture side (the server) and the display side (the page) have to agree on it and a
  * wrong answer is silent: prose stored as markup, or markup stored as prose.
  * Rendering is a separate concern and needs a DOM (`mainview/markdown.ts`).
  */

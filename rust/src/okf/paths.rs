@@ -1,4 +1,4 @@
-//! Path resolution and the layer contract (`src/bun/okf/paths.ts`).
+//! Path resolution and the layer contract.
 //!
 //! Every path that reaches the filesystem goes through here. The MCP server
 //! hands untrusted, agent-authored strings to the same read/write calls the UI

@@ -1,7 +1,7 @@
 /**
  * Types describing external MCP servers, shared by both processes.
  *
- * The client itself is Bun-only (it spawns processes); the view needs to
+ * The client itself is in the server (it spawns processes); the view needs to
  * render what it reports, so the shapes live here rather than being imported
  * across the process boundary.
  */

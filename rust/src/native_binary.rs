@@ -1,6 +1,6 @@
-//! Prebuilt Rust binaries from a GitHub release (`src/bun/native-binary.ts`).
+//! Prebuilt Rust binaries from a GitHub release.
 //!
-//! What lets an install run without Bun: setup and `Update --rebuild` fetch
+//! How an install gets its programs: setup and `Update --rebuild` fetch
 //! the build for this platform and version that `.github/workflows/native.yml`
 //! attached, and install it only if it matches the digest GitHub computed.
 

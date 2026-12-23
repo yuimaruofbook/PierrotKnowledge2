@@ -1,9 +1,8 @@
-//! User-facing messages, in Japanese (`src/shared/messages.ts`).
+//! User-facing messages, in Japanese (the page has its own few in
+//! `src/shared/messages.ts`).
 //!
 //! These strings reach the status bar, the MCP tool results an agent reads and
-//! `log.md`, and a parity test compares them byte for byte with the TypeScript
-//! server, so the wording must not drift. Constants replace the TS string
-//! properties; functions replace the TS template-literal properties.
+//! `log.md`, and `test/*-answers.test.ts` compares them with recorded answers.
 //! Paths and identifiers are kept verbatim inside messages.
 
 use super::js_compat::js_round;

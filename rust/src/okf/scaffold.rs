@@ -1,5 +1,4 @@
-//! Create a new bundle with the full three-layer layout
-//! (`src/bun/okf/scaffold.ts`).
+//! Create a new bundle with the full three-layer layout.
 //!
 //! Scaffolding is idempotent: it never overwrites an existing file, so it is
 //! safe to run against a folder that already holds notes in order to add the

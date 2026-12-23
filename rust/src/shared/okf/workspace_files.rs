@@ -1,5 +1,4 @@
-//! The three orientation files: `MAP.md`, `human.md`, `Task.md`
-//! (`src/shared/okf/workspace-files.ts`).
+//! The three orientation files: `MAP.md`, `human.md`, `Task.md`.
 //!
 //! They sit at the bundle root, **beside** the three layers. They answer the
 //! questions an agent has *before* it knows anything: who am I working for, what

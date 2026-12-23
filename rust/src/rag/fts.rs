@@ -1,4 +1,4 @@
-//! Layer 3: the retrieval index (`src/bun/rag/fts.ts`).
+//! Layer 3: the retrieval index.
 //!
 //! Chunks, not documents, are the unit: a section carries its heading path, so
 //! a hit is precise enough to cite and small enough to put in a context
@@ -179,7 +179,8 @@ pub struct SyncStats {
 }
 
 /// FTS5 `bm25()` re-implemented as an auxiliary function so its floating-point
-/// contraction matches the TypeScript server's SQLite.
+/// contraction matches the TypeScript server's SQLite, so scores (and the
+/// recorded answers) did not move when that server was replaced.
 ///
 /// Bun's SQLite is compiled with fused multiply-add contraction, so the
 /// denominator `f + k1 * (...)` in SQLite's `fts5Bm25Function` is evaluated

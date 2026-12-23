@@ -1,4 +1,4 @@
-//! Reading and extracting the release archive (`src/bun/update-zip.ts`).
+//! Reading and extracting the release archive.
 //!
 //! Extraction is delegated to the OS rather than reimplemented: Windows has
 //! `Expand-Archive` and bsdtar, and everywhere else has `unzip` or `bsdtar`. A

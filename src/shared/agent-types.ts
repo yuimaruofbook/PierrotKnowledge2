@@ -1,7 +1,7 @@
 /**
  * What the built-in agent reports back.
  *
- * The loop itself is Bun-only — it spawns HTTP requests and executes tools —
+ * The loop itself runs in the server — it sends HTTP requests and executes tools —
  * but the view renders its progress, so the shapes live here rather than being
  * imported across the process boundary.
  */

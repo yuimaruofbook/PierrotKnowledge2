@@ -1,4 +1,4 @@
-//! RMUX integration (`src/bun/cli/rmux.ts`).
+//! RMUX integration.
 //!
 //! RMUX is a Rust terminal multiplexer built for agents. It speaks tmux's
 //! command surface, but the part that matters here is its own extensions
@@ -108,25 +108,6 @@ pub fn export_env(name: &str, value: &str, shell: PaneShell) -> String {
     match shell {
         PaneShell::Cmd => format!("set {}", quote_for_pane(&format!("{name}={value}"), shell)),
         PaneShell::Posix => format!("export {name}={}", quote_for_pane(value, shell)),
-    }
-}
-
-/// The command a pane should use to invoke this same CLI.
-///
-/// A compiled binary invokes itself (its entry point, if any, is a virtual
-/// path nothing else can open); only Bun running our source needs
-/// `bun run <entry>`. The two are told apart by the executable's file name.
-pub fn okf_pane_command(entry: Option<&str>, exec_path: &str, shell: PaneShell) -> String {
-    let runtime = exec_path.rsplit(['/', '\\']).next().unwrap_or("").to_lowercase();
-
-    // Anything other than Bun itself means we are the compiled executable.
-    if runtime != "bun" && runtime != "bun.exe" {
-        return quote_for_pane(exec_path, shell);
-    }
-
-    match entry.filter(|e| !e.is_empty()) {
-        Some(entry) => format!("bun run {}", quote_for_pane(entry, shell)),
-        None => "okf".to_string(),
     }
 }
 
@@ -563,24 +544,6 @@ mod tests {
     }
 
     #[test]
-    fn a_compiled_binary_invokes_itself_not_a_virtual_module_path() {
-        assert_eq!(
-            okf_pane_command(Some("B:/~BUN/root/okf"), "C:\\build\\okf.exe", PaneShell::Cmd),
-            "\"C:\\build\\okf.exe\""
-        );
-        assert_eq!(
-            okf_pane_command(Some("/dev/My App/main.ts"), "/usr/bin/bun", PaneShell::Posix),
-            "bun run '/dev/My App/main.ts'"
-        );
-        assert_eq!(
-            okf_pane_command(Some("C:\\dev\\main.ts"), "C:\\Users\\me\\.bun\\bin\\bun.exe", PaneShell::Cmd),
-            "bun run \"C:\\dev\\main.ts\""
-        );
-        assert_eq!(okf_pane_command(None, "/usr/bin/bun", PaneShell::Posix), "okf");
-        assert_eq!(okf_pane_command(Some(""), "/usr/bin/BUN", PaneShell::Posix), "okf");
-    }
-
-    #[test]
     fn send_keys_passes_the_command_verbatim() {
         let command = send_keys("demo", "okf info --bundle \"C:\\OKF Wiki\"");
         assert_eq!(command.argv[3], "okf info --bundle \"C:\\OKF Wiki\"");
@@ -589,7 +552,7 @@ mod tests {
     #[test]
     fn the_workspace_plan_quotes_every_interpolated_path_in_either_shell() {
         for (shell, quote) in [(PaneShell::Posix, "'"), (PaneShell::Cmd, "\"")] {
-            let okf = format!("bun run {quote}C:/dev/My App/cli.ts{quote}");
+            let okf = format!("{quote}C:/dev/My App/okf{quote}");
             let plan = agent_workspace_plan("C:/Users/me/OKF Wiki", None, &okf, shell);
 
             // Commands reach a pane two ways: typed in with send-keys, or given
@@ -608,7 +571,7 @@ mod tests {
             assert!(!payloads.is_empty());
 
             for payload in payloads {
-                for spaced in ["C:/Users/me/OKF Wiki", "C:/dev/My App/cli.ts"] {
+                for spaced in ["C:/Users/me/OKF Wiki", "C:/dev/My App/okf"] {
                     if payload.contains(spaced) {
                         assert!(payload.contains(&format!("{quote}{spaced}{quote}")), "{payload}");
                     }

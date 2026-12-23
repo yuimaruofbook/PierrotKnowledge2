@@ -1,5 +1,4 @@
-//! Live connections to external MCP servers, and importing what they return
-//! (`src/bun/connections.ts`).
+//! Live connections to external MCP servers, and importing what they return.
 //!
 //! Imports land in `raw/` only: that is the ingest step, and third-party text
 //! has not been curated into knowledge yet.

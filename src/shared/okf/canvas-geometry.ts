@@ -9,7 +9,7 @@
  * Pure and DOM-free.
  */
 
-import type { Canvas, CanvasEdge, CanvasNode, CanvasSide } from "./canvas";
+import type { Canvas, CanvasEdge, CanvasSide } from "./canvas";
 
 export type Point = readonly [number, number];
 
@@ -225,19 +225,4 @@ export function heldByAny(parents: readonly number[], groups: ReadonlySet<number
     if (held(i)) out.push(i);
   });
   return out;
-}
-
-/** Nodes held by a group: those lying inside its rectangle, however deep. */
-export function heldBy(nodes: readonly CanvasNode[], parents: readonly number[], group: number): number[] {
-  const held: number[] = [];
-  nodes.forEach((_, i) => {
-    // Walk up the chain of parents; it ends because `groupParents` never forms a cycle.
-    for (let at = parents[i] ?? -1, guard = 0; at !== -1 && guard <= nodes.length; at = parents[at] ?? -1, guard++) {
-      if (at === group) {
-        held.push(i);
-        return;
-      }
-    }
-  });
-  return held;
 }

@@ -1,9 +1,10 @@
-//! Rust port of the okf-wiki shared layer (`src/shared/` in the TypeScript
-//! project): OKF v0.2 parsing helpers, text normalisation for search, wiki
-//! workspace files, and the data types that cross the MCP boundary.
+//! PierrotKnowledge2's server and command line.
 //!
-//! Behaviour matches the TypeScript original, including message strings and
-//! JSON shapes; see [`shared::js_compat`] for how JS string semantics are
+//! Ported from a TypeScript server that ran on Bun and was removed in 0.12.0
+//! (its last source is the tag `V0.11.0`). Comments that say "the TS" mean
+//! that server, and explain why odd inputs are treated the way they are: its
+//! message strings and JSON shapes were kept, and `test/*-answers.test.ts`
+//! still compares them with recorded answers. See [`shared::js_compat`] for how JS string semantics are
 //! reproduced.
 
 pub mod shared;

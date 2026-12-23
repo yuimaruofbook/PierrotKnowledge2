@@ -1,5 +1,5 @@
 {
-  "//": "Bun side: main process, MCP server and tests. No DOM lib — a DOM global reaching this code would be a bug, not a convenience.",
+  "//": "Shared code, developer scripts and tests, which run under Bun. No DOM lib — a DOM global reaching this code would be a bug, not a convenience.",
   "compilerOptions": {
     "target": "ES2023",
     "module": "Preserve",

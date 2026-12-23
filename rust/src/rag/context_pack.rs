@@ -1,5 +1,4 @@
-//! Context packs: the minimal set of files an agent should read for a task
-//! (`src/bun/rag/context-pack.ts`).
+//! Context packs: the minimal set of files an agent should read for a task.
 //!
 //! A pack reuses budgeted retrieval but regroups the passages by document and
 //! sizes the budget to the model that will consume it.

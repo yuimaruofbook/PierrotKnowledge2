@@ -1,9 +1,19 @@
-//! A canvas drawn from the link graph (`src/shared/okf/canvas-graph.ts`): the
-//! neighbourhood of some concepts, laid out in layers.
+//! A canvas drawn from the link graph: the neighbourhood of some concepts,
+//! laid out in layers.
 //!
-//! Plain integer arithmetic, so the same graph gives the same coordinates in
-//! the Bun and the Rust build, and the same file every time. The TS file
-//! documents the algorithm; this is the same one, step for step.
+//! Plain integer arithmetic, so the same graph gives the same file every time
+//! and on every machine; a force layout is floating point and path-dependent.
+//!
+//!   - the neighbourhood is a breadth-first walk from the roots over links in
+//!     both directions (outgoing and incoming), `depth` steps out;
+//!   - a node's column is its distance from the nearest root; within a column
+//!     nodes are ordered by path (by PARA class then path when grouping);
+//!   - node and gap sizes are fixed, and a column is centred on the tallest one;
+//!   - an edge leaves the right side and enters the left of a node in a later
+//!     column (and the reverse), or runs bottom to top within a column.
+//!
+//! Plain links are drawn without a label; a typed relation carries its kind.
+//! Links to missing concepts and links from a concept to itself are not drawn.
 
 use crate::shared::okf::canvas::MAX_CANVAS_EDGES;
 use crate::shared::okf::para::{para_of, within_para_depth, PARA_ORDER};

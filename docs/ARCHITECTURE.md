@@ -4,7 +4,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ okf: `okf ui`, or `okf serve` headless (Rust or Bun) │
+│ okf: `okf ui`, or `okf-mcp` / `okf serve` headless   │
 │                                                      │
 │   Workspace ──┬── Bundle    (okf/)  concepts + graph │
 │               ├── FtsIndex  (rag/)  SQLite FTS5      │
@@ -73,7 +73,7 @@ for 633 MB resident against 135 MB serving the identical interface to an open
 browser.
 
 The window was removed once its last exclusive capability — the native folder
-dialog — was replaced by asking the OS directly (`src/bun/platform.ts`). What
+dialog — was replaced by asking the OS directly (`rust/src/platform.rs`). What
 it cost to keep was 5× the memory and a patched pin of a young framework; what
 it bought was a page unreachable by browser extensions, which is real but
 addressable with an extension-free browser profile.
@@ -83,7 +83,7 @@ list. The whole view bundle is ~80 kB, most of it the Markdown parser; a
 framework would cost more than the feature set it would serve.
 
 **No UI framework and now no UI runtime** — with the desktop shell gone the
-dependency list is `marked`, `turndown` (+ its GFM plugin), `yaml` and Vite.
+page's dependency list is `marked`, `turndown` (+ its GFM plugin) and Vite.
 `node_modules` went from 504 MB to 145 MB, and the patched-dependency
 maintenance — a fork-pin re-checked on every upgrade — went with it. It also
 unblocked `exactOptionalPropertyTypes`, which had been held off only because
@@ -116,23 +116,25 @@ element/attribute allowlist and a URL-scheme check, behind a restrictive CSP.
 
 | Path | Responsibility |
 |------|----------------|
-| `src/shared/okf/text.ts` | Bigram normalisation, query building, snippets. The reason Japanese search works. |
-| `src/shared/okf/chunk.ts` | Heading-based chunking and citation anchors. |
-| `src/shared/okf/links.ts` | Link extraction, resolution, and code masking. |
-| `src/shared/okf/rename.ts` | Link rewriting, so a move cannot break the graph. |
-| `src/shared/okf/` (rest) | Frontmatter framing, ids, conformance, reserved-file rendering. No I/O. |
+| `rust/src/shared/okf/text.rs` | Bigram normalisation, query building, snippets. The reason Japanese search works. |
+| `rust/src/shared/okf/chunk.rs` | Heading-based chunking and citation anchors. |
+| `rust/src/shared/okf/links.rs` | Link extraction, resolution, and code masking. |
+| `rust/src/shared/okf/rename.rs` | Link rewriting, so a move cannot break the graph. |
+| `rust/src/shared/okf/` (rest) | Frontmatter framing, ids, conformance, reserved-file rendering. No I/O. |
 | `src/shared/fuzzy.ts` | Subsequence ranking for the switcher and autocomplete. |
-| `src/shared/types.ts` | Data types only. |
+| `src/shared/types.ts` | Data types only, as the page sees them. |
 | `src/shared/rpc-schema.ts` | The typed RPC contract: what each side handles and receives. |
-| `src/bun/okf/paths.ts` | Path containment and the layer contract. The only way to build an absolute path. |
-| `src/bun/okf/bundle.ts` | Filesystem read model: walk, read, write, move, delete, index/log, graph. |
-| `src/bun/okf/parser.ts` | The only YAML dependency; concept (de)serialisation. |
-| `src/bun/okf/scaffold.ts` | Idempotent creation of a new three-layer bundle. |
-| `src/bun/rag/fts.ts` | Chunk-level FTS5 index with incremental sync and filters. |
-| `src/bun/rag/retrieve.ts` | Budgeted, cited context assembly for agents. |
-| `src/bun/watch.ts` | Debounced recursive watching. |
-| `src/bun/workspace.ts` | Lifecycle and orchestration — the app core. |
-| `src/bun/mcp/` | Tool definitions, dispatch, and the stdio JSON-RPC loop. |
+| `rust/src/okf/paths.rs` | Path containment and the layer contract. The only way to build an absolute path. |
+| `rust/src/okf/bundle.rs` | Filesystem read model: walk, read, write, move, delete, index/log, graph. |
+| `rust/src/okf/parser.rs` | The only YAML parsing; concept (de)serialisation. |
+| `rust/src/okf/scaffold.rs` | Idempotent creation of a new three-layer bundle. |
+| `rust/src/rag/fts.rs` | Chunk-level FTS5 index with incremental sync and filters. |
+| `rust/src/rag/retrieve.rs` | Budgeted, cited context assembly for agents. |
+| `rust/src/watch.rs` | Debounced recursive watching. |
+| `rust/src/workspace.rs` | Lifecycle and orchestration — the app core. |
+| `rust/src/mcp/` | Tool definitions (`tools.json`), dispatch, and the stdio JSON-RPC loop. |
+| `rust/src/rpc.rs` | What the page may ask for. |
+| `rust/src/cli/` | The `okf` command line. |
 | `src/mainview/ui/keymap.ts` | Editor text transforms as pure functions. |
 | `src/mainview/` (rest) | Webview: RPC client, sanitising renderer, UI panels. |
 
@@ -192,15 +194,20 @@ protocol, and one stray log line there corrupts the stream.
 
 ## Build
 
-One bundler, one target. Vite builds the page to `src/mainview/dist`, which
-`okf ui` serves over loopback. The Bun side is not bundled for normal use — it
-runs from source — and `bun run build:headless` compiles it to a single
-executable for agent hosts that must spawn it without Bun on PATH.
+Vite builds the page to `src/mainview/dist`; `cargo build --release` then
+compiles `okf` and `okf-mcp`, with the page and the icon inside `okf`
+(`rust/src/build.rs`). Bun runs Vite, the page's tests and the release script;
+nothing a user runs needs it.
 
-The scaffold templates in `templates/` are inlined into the Bun bundle at build
-time via text imports, so they stay browsable Markdown on disk while needing no
+`test/*-answers.test.ts` sends the built programs about 1,900 calls (MCP tools,
+commands, page RPC) and compares every answer with the recorded one. The first
+recording came from the TypeScript server that was removed in 0.12.0. When an
+answer is meant to change, re-record with `--update-snapshots` and read the
+difference.
+
+The scaffold templates in `templates/` are compiled in, so they stay browsable Markdown on disk while needing no
 runtime asset-path resolution.
 
-`tsconfig.json` covers the Bun side and the tests with no DOM lib;
+`tsconfig.json` covers `src/shared`, scripts and tests with no DOM lib;
 `tsconfig.view.json` covers the webview with DOM and no Bun types. Neither side
 can accidentally type-check against capabilities it does not have.

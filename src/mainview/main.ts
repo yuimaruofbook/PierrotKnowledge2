@@ -2,11 +2,11 @@
  * Webview entry point: wires the panels to the RPC bridge.
  *
  * Everything here is orchestration. Rendering lives in `ui/`, safety in
- * `markdown.ts`, and all knowledge of the filesystem on the Bun side.
+ * `markdown.ts`, and all knowledge of the filesystem in the server.
  */
 
 import type { CapturedFile, ConceptSummary } from "../shared/rpc-schema";
-import { MAX_CAPTURE_BYTES } from "../shared/okf/capture";
+import { MAX_CAPTURE_BYTES } from "../shared/rpc-schema";
 import { looksBinary } from "../shared/binary";
 import type { BundleInfo, FileNode, TagCount } from "../shared/types";
 import { initialViewMode } from "../shared/view-mode";
@@ -139,7 +139,7 @@ const palette = new CommandPalette({
 });
 
 /**
- * Bases are drawn by the Bun side's own query, the same one `base_query` runs.
+ * Bases are drawn by the server's own query, the same one `base_query` runs.
  * Clicking a row opens the concept; "YAML を編集" is the raw-source toggle.
  */
 const baseView = new BaseView({
@@ -493,7 +493,7 @@ async function save(options: { silent?: boolean } = {}): Promise<void> {
 /**
  * Follow a link from the open document.
  *
- * Resolution runs on the Bun side against the real concept set, so a bare
+ * Resolution runs in the server against the real concept set, so a bare
  * `[[name]]` finds its target wherever it lives. An unresolved wikilink offers
  * to create the page — the main way notes get written in a wiki.
  */

@@ -1,5 +1,4 @@
-//! OKF v0.2 concept rules: identity, reserved files, conformance, trust
-//! (`src/shared/okf/concept.ts`).
+//! OKF v0.2 concept rules: identity, reserved files, conformance, trust.
 
 use super::frontmatter::{read_scalar, split_frontmatter};
 use super::workspace_files::is_workspace_filename;

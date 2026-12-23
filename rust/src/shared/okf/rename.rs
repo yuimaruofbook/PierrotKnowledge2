@@ -1,4 +1,4 @@
-//! Rewriting links when a concept moves (`src/shared/okf/rename.ts`).
+//! Rewriting links when a concept moves.
 //!
 //! Renaming a page is only safe if every reference follows it; without this a
 //! rename silently breaks the graph. Rewrites operate on the source text so

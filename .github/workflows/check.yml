@@ -1,8 +1,9 @@
-# The TypeScript tests, and the parity tests that hold the two builds together.
+# The page's tests, and the recorded answers the binaries must still give
+# (test/*-answers.test.ts).
 #
-# native.yml runs only the crate's own tests, so a change to one build that the
-# other did not get would pass it. Parity needs the release binaries: a debug
-# build overflows its stack on the deliberately deep inputs.
+# native.yml runs only the crate's own tests. The recorded answers need the
+# release binaries: a debug build overflows its stack on the deliberately deep
+# inputs.
 #
 # Windows, because that is where the project is developed and measured.
 

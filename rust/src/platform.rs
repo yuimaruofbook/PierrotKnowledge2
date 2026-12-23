@@ -1,5 +1,4 @@
-//! The two things the RPC handlers cannot do by themselves
-//! (`src/bun/platform.ts`): picking a folder needs a native dialog, and
+//! The two things the RPC handlers cannot do by themselves: picking a folder needs a native dialog, and
 //! opening a URL needs whatever the host uses to hand it to the OS.
 //!
 //! They are injected rather than imported so the same handlers serve a

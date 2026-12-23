@@ -1,5 +1,4 @@
-//! The list of external MCP servers this app may connect to
-//! (`src/bun/mcp/registry.ts`).
+//! The list of external MCP servers this app may connect to.
 //!
 //! Kept in the OS config directory, never in the bundle: a bundle gets
 //! committed and shared, API tokens must not travel with it. Nothing here is
