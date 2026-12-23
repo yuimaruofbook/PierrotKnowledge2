@@ -65,7 +65,7 @@ describe.skipIf(!ready)("the page's server", () => {
 
   function normalize(value: unknown): string {
     let text = JSON.stringify(value, sorted, 2);
-    for (const [path, name] of [[bundle, "<BUNDLE>"], [home, "<HOME>"], [root, "<ROOT>"]] as const) {
+    for (const [path, name] of [[bundle, "<BUNDLE>"], [home, "<HOME>"], [root, "<ROOT>"], [MCP_BINARY, "<OKF_MCP>"]] as const) {
       for (const form of [JSON.stringify(JSON.stringify(path).slice(1, -1)).slice(1, -1), JSON.stringify(path).slice(1, -1), path.replace(/\\/g, "/"), path]) {
         text = text.replaceAll(form, name);
       }

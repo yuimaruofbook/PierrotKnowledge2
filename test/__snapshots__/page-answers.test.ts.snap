@@ -1850,7 +1850,7 @@ exports[`the page's server another MCP server: connect, list, import into raw/, 
   "note": "Notion のインテグレーションを作成し、取り込みたいページに接続してからトークンを設定してください。",
   "servers": [
     {
-      "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+      "command": "<OKF_MCP>",
       "connected": false,
       "id": "external",
       "label": "外部バンドル"
@@ -1878,7 +1878,7 @@ exports[`the page's server another MCP server: connect, list, import into raw/, 
 }
 [
   {
-    "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+    "command": "<OKF_MCP>",
     "connected": false,
     "id": "external",
     "label": "外部バンドル"
@@ -1950,7 +1950,7 @@ exports[`the page's server another MCP server: connect, list, import into raw/, 
   }
 }
 {
-  "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+  "command": "<OKF_MCP>",
   "connected": true,
   "id": "external",
   "label": "外部バンドル",
@@ -1966,7 +1966,7 @@ exports[`the page's server another MCP server: connect, list, import into raw/, 
   }
 }
 {
-  "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+  "command": "<OKF_MCP>",
   "connected": true,
   "id": "external",
   "label": "外部バンドル",
@@ -2239,7 +2239,7 @@ exports[`the page's server another MCP server: connect, list, import into raw/, 
 }
 [
   {
-    "command": "C:\\\\PierrotKnowledge2-main\\\\rust\\\\target\\\\release\\\\okf-mcp.exe",
+    "command": "<OKF_MCP>",
     "connected": false,
     "id": "external",
     "label": "外部バンドル"
